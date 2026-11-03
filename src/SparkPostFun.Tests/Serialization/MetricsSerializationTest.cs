@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Analytics;
 using SparkPostFun.Infrastructure;
 using Xunit;
@@ -43,7 +43,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<AdvancedQueryJsonSchemaResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.ToString().Should().Contain("groupings");
+            response!.Results.ToString().ShouldContain("groupings");
         }
 
         [Fact]
@@ -105,10 +105,10 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<DiscoverabilityLinksResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Should().NotBeNull();
-            response.Links[0].Href.Should().Be("/api/v1/metrics/");
-            response.Links[0].Rel.Should().BeEmpty();
-            response.Links[0].Method.Should().Be("GET");
+            response!.Results.ShouldNotBeNull();
+            response.Links[0].Href.ShouldBe("/api/v1/metrics/");
+            response.Links[0].Rel.ShouldBeEmpty();
+            response.Links[0].Method.ShouldBe("GET");
         }
 
         [Fact]
@@ -136,16 +136,14 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsSummaryResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results.Count.Should().Be(1);
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
-            response.Links[0].Href.Should().Be("/api/v1/metrics/deliverability");
-            response.Links[0].Rel.Should().Be("deliverability");
-            response.Links[0].Method.Should().Be("GET");
+response!.Results.Count.ShouldBe(1);
+            response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
+            response.Links[0].Href.ShouldBe("/api/v1/metrics/deliverability");
+            response.Links[0].Rel.ShouldBe("deliverability");
+            response.Links[0].Method.ShouldBe("GET");
         }
 
         [Fact]
@@ -174,14 +172,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByRecipientDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results.Count.Should().Be(2);
-            response.Results[0].Domain.Should().Be("aol.com");
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
+response!.Results.Count.ShouldBe(2);
+            response.Results[0].Domain.ShouldBe("aol.com");
+            response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
         }
 
         [Fact]
@@ -210,10 +206,8 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsBySendingIpResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results[0].SendingIp.Should().Be("sending-ip-0");
-            response.Results.Count.Should().Be(2);
+response!.Results[0].SendingIp.ShouldBe("sending-ip-0");
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -242,10 +236,8 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByIpPoolResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].IpPool.Should().Be("ip-pool-0");
-            response.Results.Count.Should().Be(2);
+response.Results[0].IpPool.ShouldBe("ip-pool-0");
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -288,14 +280,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsBySendingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
-            response.Results[0].SendingDomain.Should().Be("foo.example.com");
-            response.Results.Count.Should().Be(4);
+response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
+            response.Results[0].SendingDomain.ShouldBe("foo.example.com");
+            response.Results.Count.ShouldBe(4);
         }
 
         [Fact]
@@ -338,14 +328,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsBySubaccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
-            response.Results[0].SubaccountId.Should().Be(0);
-            response.Results.Count.Should().Be(4);
+response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
+            response.Results[0].SubaccountId.ShouldBe(0);
+            response.Results.Count.ShouldBe(4);
         }
 
         [Fact]
@@ -374,14 +362,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByCampaignResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CampaignId.Should().Be("campaign-0");
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
-            response.Results.Count.Should().Be(2);
+response.Results[0].CampaignId.ShouldBe("campaign-0");
+            response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -410,14 +396,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByTemplateResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].TemplateId.Should().Be("template-0");
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
-            response.Results.Count.Should().Be(2);
+response.Results[0].TemplateId.ShouldBe("template-0");
+            response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -458,16 +442,14 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsBySubjectCampaignResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CountInboxPanel.Should().Be(564);
-            response.Results[0].CountSpamPanel.Should().Be(49);
-            response.Results[0].CountInboxSeed.Should().Be(0);
-            response.Results[0].CountSpamSeed.Should().Be(0);
-            response.Results[0].CountMovedToInbox.Should().Be(2);
-            response.Results[0].CountMovedToSpam.Should().Be(1);
-            response.Results[0].SubjectCampaign.Should().Be("[REDACTED] say yes to this deal");
-            response.Results.Count.Should().Be(2);
+response.Results[0].CountInboxPanel.ShouldBe(564);
+            response.Results[0].CountSpamPanel.ShouldBe(49);
+            response.Results[0].CountInboxSeed.ShouldBe(0);
+            response.Results[0].CountSpamSeed.ShouldBe(0);
+            response.Results[0].CountMovedToInbox.ShouldBe(2);
+            response.Results[0].CountMovedToSpam.ShouldBe(1);
+            response.Results[0].SubjectCampaign.ShouldBe("[REDACTED] say yes to this deal");
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -496,14 +478,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByWatchedDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].WatchedDomain.Should().Be("aol.com");
-            response.Results[0].CountTargeted.Should().Be(34432);
-            response.Results[0].CountInjected.Should().Be(32323);
-            response.Results[0].CountRejected.Should().Be(2343);
-            response.Results[0].CountSent.Should().Be(34344);
-            response.Results.Count.Should().Be(2);
+response.Results[0].WatchedDomain.ShouldBe("aol.com");
+            response.Results[0].CountTargeted.ShouldBe(34432);
+            response.Results[0].CountInjected.ShouldBe(32323);
+            response.Results[0].CountRejected.ShouldBe(2343);
+            response.Results[0].CountSent.ShouldBe(34344);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -553,14 +533,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByMailboxProviderResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CountInjected.Should().Be(109849);
-            response.Results[0].CountTargeted.Should().Be(110923);
-            response.Results[0].CountRejected.Should().Be(1074);
-            response.Results[0].CountSent.Should().Be(107610);
-            response.Results[0].MailboxProvider.Should().Be("Verizon Media Group");
-            response.Results.Count.Should().Be(5);
+response.Results[0].CountInjected.ShouldBe(109849);
+            response.Results[0].CountTargeted.ShouldBe(110923);
+            response.Results[0].CountRejected.ShouldBe(1074);
+            response.Results[0].CountSent.ShouldBe(107610);
+            response.Results[0].MailboxProvider.ShouldBe("Verizon Media Group");
+            response.Results.Count.ShouldBe(5);
         }
 
         [Fact]
@@ -610,14 +588,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<MetricsByMailboxProviderRegionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CountInjected.Should().Be(109849);
-            response.Results[0].CountTargeted.Should().Be(110923);
-            response.Results[0].CountRejected.Should().Be(1074);
-            response.Results[0].CountSent.Should().Be(107610);
-            response.Results[0].MailboxProviderRegion.Should().Be("Global");
-            response.Results.Count.Should().Be(5);
+response.Results[0].CountInjected.ShouldBe(109849);
+            response.Results[0].CountTargeted.ShouldBe(110923);
+            response.Results[0].CountRejected.ShouldBe(1074);
+            response.Results[0].CountSent.ShouldBe(107610);
+            response.Results[0].MailboxProviderRegion.ShouldBe("Global");
+            response.Results.Count.ShouldBe(5);
         }
 
         [Fact]
@@ -712,13 +688,11 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<TimeSeriesMetricsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].CountAccepted.Should().Be(217489);
-            response.Results[0].CountAdminBounce.Should().Be(295);
-            response.Results[0].CountBlockBounce.Should().Be(16789);
-            response.Results[0].Timestamp.Should().Be(new DateTime(2020, 10, 4, 12, 0, 0, 0));
-            response.Results.Count.Should().Be(2);
+response.Results[0].CountAccepted.ShouldBe(217489);
+            response.Results[0].CountAdminBounce.ShouldBe(295);
+            response.Results[0].CountBlockBounce.ShouldBe(16789);
+            response.Results[0].Timestamp.ShouldBe(new DateTime(2020, 10, 4, 12, 0, 0, 0));
+            response.Results.Count.ShouldBe(2);
         }
     
         [Fact]
@@ -755,18 +729,16 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<BounceReasonMetricsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Reason.Should().Be("Some Fake Reason");
-            response.Results[0].BounceClassName.Should().Be("Undetermined");
-            response.Results[0].BounceClassDescription.Should().Be("The response text could not be identified");
-            response.Results[0].BounceCategoryId.Should().Be(0);
-            response.Results[0].BounceCategoryName.Should().Be("Undetermined");
-            response.Results[0].ClassificationId.Should().Be(1);
-            response.Results[0].CountInbandBounce.Should().Be(119);
-            response.Results[0].CountOutofbandBounce.Should().Be(118);
-            response.Results[0].CountBounce.Should().Be(237);
-            response.Results.Count.Should().Be(2);
+response.Results[0].Reason.ShouldBe("Some Fake Reason");
+            response.Results[0].BounceClassName.ShouldBe("Undetermined");
+            response.Results[0].BounceClassDescription.ShouldBe("The response text could not be identified");
+            response.Results[0].BounceCategoryId.ShouldBe(0);
+            response.Results[0].BounceCategoryName.ShouldBe("Undetermined");
+            response.Results[0].ClassificationId.ShouldBe(1);
+            response.Results[0].CountInbandBounce.ShouldBe(119);
+            response.Results[0].CountOutofbandBounce.ShouldBe(118);
+            response.Results[0].CountBounce.ShouldBe(237);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -805,19 +777,17 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<BounceReasonMetricsByDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Reason.Should().Be("Some Fake Reason");
-            response.Results[0].Domain.Should().Be("example.com");
-            response.Results[0].BounceClassName.Should().Be("Undetermined");
-            response.Results[0].BounceClassDescription.Should().Be("The response text could not be identified");
-            response.Results[0].BounceCategoryId.Should().Be(0);
-            response.Results[0].BounceCategoryName.Should().Be("Undetermined");
-            response.Results[0].ClassificationId.Should().Be(1);
-            response.Results[0].CountInbandBounce.Should().Be(119);
-            response.Results[0].CountOutofbandBounce.Should().Be(118);
-            response.Results[0].CountBounce.Should().Be(237);
-            response.Results.Count.Should().Be(2);
+response.Results[0].Reason.ShouldBe("Some Fake Reason");
+            response.Results[0].Domain.ShouldBe("example.com");
+            response.Results[0].BounceClassName.ShouldBe("Undetermined");
+            response.Results[0].BounceClassDescription.ShouldBe("The response text could not be identified");
+            response.Results[0].BounceCategoryId.ShouldBe(0);
+            response.Results[0].BounceCategoryName.ShouldBe("Undetermined");
+            response.Results[0].ClassificationId.ShouldBe(1);
+            response.Results[0].CountInbandBounce.ShouldBe(119);
+            response.Results[0].CountOutofbandBounce.ShouldBe(118);
+            response.Results[0].CountBounce.ShouldBe(237);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -850,16 +820,14 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<BounceClassificationMetricsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].BounceClassName.Should().Be("Undetermined");
-            response.Results[0].BounceClassDescription.Should().Be("The response text could not be identified");
-            response.Results[0].BounceCategoryName.Should().Be("Undetermined");
-            response.Results[0].CountBounce.Should().Be(226);
-            response.Results[0].CountInbandBounce.Should().Be(205);
-            response.Results[0].CountOutofbandBounce.Should().Be(21);
-            response.Results[0].ClassificationId.Should().Be(1);
-            response.Results.Count.Should().Be(2);
+response.Results[0].BounceClassName.ShouldBe("Undetermined");
+            response.Results[0].BounceClassDescription.ShouldBe("The response text could not be identified");
+            response.Results[0].BounceCategoryName.ShouldBe("Undetermined");
+            response.Results[0].CountBounce.ShouldBe(226);
+            response.Results[0].CountInbandBounce.ShouldBe(205);
+            response.Results[0].CountOutofbandBounce.ShouldBe(21);
+            response.Results[0].ClassificationId.ShouldBe(1);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -886,13 +854,11 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<RejectionReasonMetricsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Reason.Should().Be("520 rejection message");
-            response.Results[0].CountRejected.Should().Be(30);
-            response.Results[0].RejectionCategoryId.Should().Be(2);
-            response.Results[0].RejectionType.Should().Be("Generation Rejection");
-            response.Results.Count.Should().Be(2);
+response.Results[0].Reason.ShouldBe("520 rejection message");
+            response.Results[0].CountRejected.ShouldBe(30);
+            response.Results[0].RejectionCategoryId.ShouldBe(2);
+            response.Results[0].RejectionType.ShouldBe("Generation Rejection");
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -921,14 +887,12 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<RejectionReasonMetricsByDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Reason.Should().Be("520 rejection message");
-            response.Results[0].Domain.Should().Be("example.com");
-            response.Results[0].CountRejected.Should().Be(30);
-            response.Results[0].RejectionCategoryId.Should().Be(2);
-            response.Results[0].RejectionType.Should().Be("Generation Rejection");
-            response.Results.Count.Should().Be(2);
+response.Results[0].Reason.ShouldBe("520 rejection message");
+            response.Results[0].Domain.ShouldBe("example.com");
+            response.Results[0].CountRejected.ShouldBe(30);
+            response.Results[0].RejectionCategoryId.ShouldBe(2);
+            response.Results[0].RejectionType.ShouldBe("Generation Rejection");
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -953,12 +917,10 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<DelayReasonMetricsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Reason.Should().Be("400 fake tempfail reason");
-            response.Results[0].CountDelayed.Should().Be(200);
-            response.Results[0].CountDelayedFirst.Should().Be(100);
-            response.Results.Count.Should().Be(2);
+response.Results[0].Reason.ShouldBe("400 fake tempfail reason");
+            response.Results[0].CountDelayed.ShouldBe(200);
+            response.Results[0].CountDelayedFirst.ShouldBe(100);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -985,13 +947,11 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<DelayReasonMetricsByDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Reason.Should().Be("400 fake tempfail reason");
-            response.Results[0].Domain.Should().Be("example.com");
-            response.Results[0].CountDelayed.Should().Be(200);
-            response.Results[0].CountDelayedFirst.Should().Be(100);
-            response.Results.Count.Should().Be(2);
+response.Results[0].Reason.ShouldBe("400 fake tempfail reason");
+            response.Results[0].Domain.ShouldBe("example.com");
+            response.Results[0].CountDelayed.ShouldBe(200);
+            response.Results[0].CountDelayedFirst.ShouldBe(100);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -1016,12 +976,10 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<EngagementDetailsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].LinkName.Should().Be("top banner link");
-            response.Results[0].CountClicked.Should().Be(123);
-            response.Results[0].CountRawClicked.Should().Be(456);
-            response.Results.Count.Should().Be(2);
+response.Results[0].LinkName.ShouldBe("top banner link");
+            response.Results[0].CountClicked.ShouldBe(123);
+            response.Results[0].CountRawClicked.ShouldBe(456);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -1044,11 +1002,9 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<DeliveriesByAttemptResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response.Results[0].Attempt.Should().Be("1");
-            response.Results[0].CountDelivered.Should().Be(100);
-            response.Results.Count.Should().Be(2);
+response.Results[0].Attempt.ShouldBe("1");
+            response.Results[0].CountDelivered.ShouldBe(100);
+            response.Results.Count.ShouldBe(2);
         }
 
 

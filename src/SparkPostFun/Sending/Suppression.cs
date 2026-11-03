@@ -12,9 +12,9 @@ namespace SparkPostFun.Sending
 
         public string Description { get; init; }
 
-        public DateTime Created { get; init; }
+        public DateTimeOffset Created { get; init; }
 
-        public DateTime Updated { get; init; }
+        public DateTimeOffset Updated { get; init; }
 
         public int? SubaccountId { get; init; }
     }

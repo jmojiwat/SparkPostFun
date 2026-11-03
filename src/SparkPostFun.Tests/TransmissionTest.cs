@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Sending;
 using Xunit;
 using static SparkPostFun.Sending.TransmissionExtensions;
@@ -18,7 +18,7 @@ namespace SparkPostFun.Tests
         
             var transmission = CreateTransmissionRequest(recipient, content);
         
-            transmission.Recipients.Should().NotBeNull();
+            transmission.Recipients.ShouldNotBeNull();
         }
 
         [Fact]
@@ -29,7 +29,7 @@ namespace SparkPostFun.Tests
         
             var transmission = CreateTransmissionRequest(recipient, content);
         
-            transmission.Content.Should().NotBeNull();
+            transmission.Content.ShouldNotBeNull();
         }
 
         [Fact]
@@ -49,14 +49,11 @@ namespace SparkPostFun.Tests
 
 
             var transmission = CreateTransmissionRequest(recipient, new InlineContent(new SenderAddress(string.Empty), string.Empty))
-                .WithOptions(options);
-
-            using(new AssertionScope())
-            {
-                transmission.Should().NotBeNull();
-                transmission.Options.Should().Be(options);
-                transmission.Recipients.Should().NotBeNull();
-                (transmission.Recipients as IList<Recipient>)?.Should().Contain(recipient);
+                .WithOptions(options); {
+                transmission.ShouldNotBeNull();
+                transmission.Options.ShouldBe(options);
+                transmission.Recipients.ShouldNotBeNull();
+                (transmission.Recipients as IList<Recipient>)?.ShouldContain(recipient);
             }
         }
 
@@ -78,11 +75,9 @@ namespace SparkPostFun.Tests
             {
                 Options = options
             };
-
-            using var scope = new AssertionScope();
-            transmission.Should().NotBeNull();
-            transmission.Options.Should().Be(options);
-            transmission.Recipients.Should().Be(new List<Recipient> { recipient });
+transmission.ShouldNotBeNull();
+            transmission.Options.ShouldBe(options);
+            transmission.Recipients.ShouldBe(new List<Recipient> { recipient });
         }
     }
 }

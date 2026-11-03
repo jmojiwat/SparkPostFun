@@ -1,8 +1,6 @@
-﻿using System.Collections.Specialized;
+using System.Collections.Specialized;
 using System.Text.Json;
-using System.Threading.Tasks;
 using LanguageExt;
-using static LanguageExt.Prelude;
 using static SparkPostFun.ClientExtensions;
 using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 
@@ -10,139 +8,111 @@ namespace SparkPostFun.Sending
 {
     public static class TemplateExtensions
     {
-        public static Reader<SparkPostEnvironment, Task<Either<TemplateErrorResponse, CreateTemplateResponse>>> CreateTemplate(CreateTemplate request)
+        public static Eff<SparkPostEnvironment, Either<TemplateErrorResponse, CreateTemplateResponse>> CreateTemplate(CreateTemplate request)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates"
-                select env.Client.Post(requestUrl, request)
-                    .MapAsync(ToResponse<TemplateErrorResponse, CreateTemplateResponse>);
+            return Eff.lift<SparkPostEnvironment, Either<TemplateErrorResponse, CreateTemplateResponse>>(
+                env => env.Client.Post($"/api/{env.Version}/templates", request)
+                    .MapAsync(ToResponse<TemplateErrorResponse, CreateTemplateResponse>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<TemplateErrorResponse, CreateTemplateResponse>>> CreateRfc822Template(CreateRfc822Template request)
+        public static Eff<SparkPostEnvironment, Either<TemplateErrorResponse, CreateTemplateResponse>> CreateRfc822Template(CreateRfc822Template request)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates"
-                select env.Client.Post(requestUrl, request)
-                    .MapAsync(ToResponse<TemplateErrorResponse, CreateTemplateResponse>);
+            return Eff.lift<SparkPostEnvironment, Either<TemplateErrorResponse, CreateTemplateResponse>>(
+                env => env.Client.Post($"/api/{env.Version}/templates", request)
+                    .MapAsync(ToResponse<TemplateErrorResponse, CreateTemplateResponse>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> DeleteTemplate(string id)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteTemplate(string id)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}"
-                select env.Client.Delete(requestUrl);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+                env => env.Client.Delete($"/api/{env.Version}/templates/{EscapePath(id)}")
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListTemplatesResponse>>> ListTemplates()
-        {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates"
-                select env.Client.Get<ListTemplatesResponse>(requestUrl);
-        }
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListTemplatesResponse>> ListTemplates() =>
+            ListTemplates(null, null);
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListTemplatesResponse>>> ListTemplates(bool? draft, bool? sharedWithSubaccounts)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListTemplatesResponse>> ListTemplates(bool? draft, bool? sharedWithSubaccounts)
         {
             var collection = new NameValueCollection();
-            if (draft != null)
-            {
-                collection.Add("draft", draft.ToString());
-            }
+            AddIfNotNull("draft", draft, collection);
+            AddIfNotNull("shared_with_subaccounts", sharedWithSubaccounts, collection);
 
-            if (sharedWithSubaccounts != null)
-            {
-                collection.Add("shared_with_subaccounts", sharedWithSubaccounts.ToString());
-            }
-
-            var queryString = NameValueCollectionToQueryString(collection);
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates?{queryString}"
-                select env.Client.Get<ListTemplatesResponse>(requestUrl);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListTemplatesResponse>>(
+                env => env.Client.Get<ListTemplatesResponse>(WithQueryString($"/api/{env.Version}/templates", collection))
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, PreviewInlineTemplateResponse>>> PreviewInlineTemplate(PreviewInlineTemplate request)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, PreviewInlineTemplateResponse>> PreviewInlineTemplate(PreviewInlineTemplate request)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/utils/content-previewer"
-                select env.Client.Post(requestUrl, request)
-                    .MapAsync(ToResponse<PreviewInlineTemplateResponse>);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, PreviewInlineTemplateResponse>>(
+                env => env.Client.Post($"/api/{env.Version}/utils/content-previewer", request)
+                    .MapAsync(ToResponse<PreviewInlineTemplateResponse>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, PreviewTemplateResponse>>> PreviewTemplate(string id, PreviewTemplate request)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, PreviewTemplateResponse>> PreviewTemplate(string id, PreviewTemplate request)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}/preview"
-                select env.Client.Post(requestUrl, request)
-                    .MapAsync(ToResponse<PreviewTemplateResponse>);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, PreviewTemplateResponse>>(
+                env => env.Client.Post($"/api/{env.Version}/templates/{EscapePath(id)}/preview", request)
+                    .MapAsync(ToResponse<PreviewTemplateResponse>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, PreviewTemplateResponse>>> PreviewTemplate(string id, PreviewTemplate request, bool draft)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, PreviewTemplateResponse>> PreviewTemplate(string id, PreviewTemplate request, bool draft)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}/preview?draft={draft}"
-                select env.Client.Post(requestUrl, request)
-                    .MapAsync(ToResponse<PreviewTemplateResponse>);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, PreviewTemplateResponse>>(
+                env => env.Client.Post($"/api/{env.Version}/templates/{EscapePath(id)}/preview?draft={ToApiValue(draft)}", request)
+                    .MapAsync(ToResponse<PreviewTemplateResponse>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> PublishTemplateDraft(string id)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> PublishTemplateDraft(string id)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}"
-                select env.Client.Put(requestUrl, new PublishTemplateDraft())
-                    .MapAsync(ToResponse<Unit>);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+                env => env.Client.Put($"/api/{env.Version}/templates/{EscapePath(id)}", new PublishTemplateDraft())
+                    .MapAsync(ToResponse<Unit>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveTemplateResponse>>> RetrieveTemplate(string id)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveTemplateResponse>> RetrieveTemplate(string id)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}"
-                select env.Client.Get<RetrieveTemplateResponse>(requestUrl);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveTemplateResponse>>(
+                env => env.Client.Get<RetrieveTemplateResponse>($"/api/{env.Version}/templates/{EscapePath(id)}")
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveTemplateResponse>>> RetrieveTemplate(string id, bool draft)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveTemplateResponse>> RetrieveTemplate(string id, bool draft)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}?draft={draft}"
-                select env.Client.Get<RetrieveTemplateResponse>(requestUrl);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveTemplateResponse>>(
+                env => env.Client.Get<RetrieveTemplateResponse>($"/api/{env.Version}/templates/{EscapePath(id)}?draft={ToApiValue(draft)}")
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> UpdatePublishedTemplate(string id, UpdatePublishedTemplate request)
+        /// <summary>
+        /// Updates the published version of the template directly (update_published=true).
+        /// Use <see cref="UpdateTemplateDraft"/> to update the draft instead.
+        /// </summary>
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> UpdatePublishedTemplate(string id, UpdatePublishedTemplate request) =>
+            UpdatePublishedTemplate(id, request, true);
+
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> UpdatePublishedTemplate(string id, UpdatePublishedTemplate template, bool updatePublished)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}"
-                select env.Client.Put(requestUrl, request)
-                    .MapAsync(ToResponse<Unit>);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+                env => env.Client.Put($"/api/{env.Version}/templates/{EscapePath(id)}?update_published={ToApiValue(updatePublished)}", template)
+                    .MapAsync(ToResponse<Unit>)
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> UpdatePublishedTemplate(string id, UpdatePublishedTemplate template, bool updatePublished)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> UpdateTemplateDraft(string id, UpdateTemplate request)
         {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}?update_published={updatePublished}"
-                select env.Client.Put(requestUrl, template)
-                    .MapAsync(ToResponse<Unit>);
+            return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+                env => env.Client.Put($"/api/{env.Version}/templates/{EscapePath(id)}", request)
+                    .MapAsync(ToResponse<Unit>)
+            );
         }
-
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> UpdateTemplateDraft(string id, UpdateTemplate request)
-        {
-            return
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/templates/{id}"
-                select env.Client.Put(requestUrl, request)
-                    .MapAsync(ToResponse<Unit>);
-        }
-
 
         public static SenderAddress ParseTemplateContentFrom(TemplateContent content)
         {
@@ -150,10 +120,11 @@ namespace SparkPostFun.Sending
             {
                 SenderAddress sender => sender,
                 string email => new SenderAddress(email),
-                JsonElement element => new SenderAddress(
-                    element.GetProperty("email").GetString())
+                JsonElement { ValueKind: JsonValueKind.String } element => new SenderAddress(element.GetString()),
+                JsonElement { ValueKind: JsonValueKind.Object } element => new SenderAddress(
+                    element.TryGetProperty("email", out var email) ? email.GetString() : string.Empty)
                 {
-                    Name = element.GetProperty("name").GetString()
+                    Name = element.TryGetProperty("name", out var name) ? name.GetString() : null
                 },
                 _ => new SenderAddress(string.Empty)
             };

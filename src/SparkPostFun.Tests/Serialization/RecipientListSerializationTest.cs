@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -88,51 +88,49 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("id").GetString().ShouldBe("unique_id_4_graduate_students_list");
+            obj.GetProperty("name").GetString().ShouldBe("graduate_students");
+            obj.GetProperty("description").GetString().ShouldBe("An email list of graduate students at UMBC");
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("unique_id_4_graduate_students_list");
-            obj.GetProperty("name").GetString().Should().Be("graduate_students");
-            obj.GetProperty("description").GetString().Should().Be("An email list of graduate students at UMBC");
+            obj.GetProperty("attributes").GetProperty("internal_id").GetInt32().ShouldBe(112);
+            obj.GetProperty("attributes").GetProperty("list_group_id").GetInt32().ShouldBe(12321);
 
-            obj.GetProperty("attributes").GetProperty("internal_id").GetInt32().Should().Be(112);
-            obj.GetProperty("attributes").GetProperty("list_group_id").GetInt32().Should().Be(12321);
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilmaflin@yahoo.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[0].GetString().ShouldBe("greetings");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[1].GetString().ShouldBe("prehistoric");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[2].GetString().ShouldBe("fred");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[3].GetString().ShouldBe("flintstone");
+        
+            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("age").GetString().ShouldBe("24");
+            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("place").GetString().ShouldBe("Bedrock");
+        
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("favorite_color").GetString().ShouldBe("SparkPost Orange");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("job").GetString().ShouldBe("Software Engineer");
 
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilmaflin@yahoo.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[0].GetString().Should().Be("greetings");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[1].GetString().Should().Be("prehistoric");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[2].GetString().Should().Be("fred");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[3].GetString().Should().Be("flintstone");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("abc@flintstone.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("name").GetString().ShouldBe("ABC");
+            obj.GetProperty("recipients")[1].GetProperty("tags")[0].GetString().ShouldBe("driver");
+            obj.GetProperty("recipients")[1].GetProperty("tags")[1].GetString().ShouldBe("flintstone");
         
-            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("age").GetString().Should().Be("24");
-            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("place").GetString().Should().Be("Bedrock");
+            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("age").GetString().ShouldBe("52");
+            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("place").GetString().ShouldBe("MD");
         
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("favorite_color").GetString().Should().Be("SparkPost Orange");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("job").GetString().Should().Be("Software Engineer");
+            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("favorite_color").GetString().ShouldBe("Sky Blue");
+            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("job").GetString().ShouldBe("Driver");
 
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().Should().Be("abc@flintstone.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("name").GetString().Should().Be("ABC");
-            obj.GetProperty("recipients")[1].GetProperty("tags")[0].GetString().Should().Be("driver");
-            obj.GetProperty("recipients")[1].GetProperty("tags")[1].GetString().Should().Be("flintstone");
+            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("email").GetString().ShouldBe("fred.jones@flintstone.com");
+            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("name").GetString().ShouldBe("Grad Student Office");
+            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("grad-student-office@flintstone.com");
+            obj.GetProperty("recipients")[2].GetProperty("tags")[0].GetString().ShouldBe("driver");
+            obj.GetProperty("recipients")[2].GetProperty("tags")[1].GetString().ShouldBe("fred");
+            obj.GetProperty("recipients")[2].GetProperty("tags")[2].GetString().ShouldBe("flintstone");
         
-            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("age").GetString().Should().Be("52");
-            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("place").GetString().Should().Be("MD");
+            obj.GetProperty("recipients")[2].GetProperty("metadata").GetProperty("age").GetString().ShouldBe("33");
+            obj.GetProperty("recipients")[2].GetProperty("metadata").GetProperty("place").GetString().ShouldBe("NY");
         
-            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("favorite_color").GetString().Should().Be("Sky Blue");
-            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("job").GetString().Should().Be("Driver");
-
-            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("email").GetString().Should().Be("fred.jones@flintstone.com");
-            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("name").GetString().Should().Be("Grad Student Office");
-            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("header_to").GetString().Should().Be("grad-student-office@flintstone.com");
-            obj.GetProperty("recipients")[2].GetProperty("tags")[0].GetString().Should().Be("driver");
-            obj.GetProperty("recipients")[2].GetProperty("tags")[1].GetString().Should().Be("fred");
-            obj.GetProperty("recipients")[2].GetProperty("tags")[2].GetString().Should().Be("flintstone");
-        
-            obj.GetProperty("recipients")[2].GetProperty("metadata").GetProperty("age").GetString().Should().Be("33");
-            obj.GetProperty("recipients")[2].GetProperty("metadata").GetProperty("place").GetString().Should().Be("NY");
-        
-            obj.GetProperty("recipients")[2].GetProperty("substitution_data").GetProperty("favorite_color").GetString().Should().Be("Bright Green");
-            obj.GetProperty("recipients")[2].GetProperty("substitution_data").GetProperty("job").GetString().Should().Be("Firefighter");
+            obj.GetProperty("recipients")[2].GetProperty("substitution_data").GetProperty("favorite_color").GetString().ShouldBe("Bright Green");
+            obj.GetProperty("recipients")[2].GetProperty("substitution_data").GetProperty("job").GetString().ShouldBe("Firefighter");
         }
 
         [Fact]
@@ -214,37 +212,35 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("name").GetString().ShouldBe("updated_graduate_students");
+            obj.GetProperty("description").GetString().ShouldBe("An email list of graduate students at UMBC");
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("name").GetString().Should().Be("updated_graduate_students");
-            obj.GetProperty("description").GetString().Should().Be("An email list of graduate students at UMBC");
+            obj.GetProperty("attributes").GetProperty("internal_id").GetInt32().ShouldBe(112);
+            obj.GetProperty("attributes").GetProperty("list_group_id").GetInt32().ShouldBe(12321);
 
-            obj.GetProperty("attributes").GetProperty("internal_id").GetInt32().Should().Be(112);
-            obj.GetProperty("attributes").GetProperty("list_group_id").GetInt32().Should().Be(12321);
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilmaflin@yahoo.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[0].GetString().ShouldBe("greetings");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[1].GetString().ShouldBe("prehistoric");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[2].GetString().ShouldBe("fred");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[3].GetString().ShouldBe("flintstone");
+        
+            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("age").GetString().ShouldBe("24");
+            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("place").GetString().ShouldBe("Bedrock");
+        
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("favorite_color").GetString().ShouldBe("SparkPost Orange");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("job").GetString().ShouldBe("Software Engineer");
 
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilmaflin@yahoo.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[0].GetString().Should().Be("greetings");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[1].GetString().Should().Be("prehistoric");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[2].GetString().Should().Be("fred");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[3].GetString().Should().Be("flintstone");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("abc@flintstone.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("name").GetString().ShouldBe("ABC");
+            obj.GetProperty("recipients")[1].GetProperty("tags")[0].GetString().ShouldBe("driver");
+            obj.GetProperty("recipients")[1].GetProperty("tags")[1].GetString().ShouldBe("flintstone");
         
-            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("age").GetString().Should().Be("24");
-            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("place").GetString().Should().Be("Bedrock");
+            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("age").GetString().ShouldBe("52");
+            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("place").GetString().ShouldBe("MD");
         
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("favorite_color").GetString().Should().Be("SparkPost Orange");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("job").GetString().Should().Be("Software Engineer");
-
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().Should().Be("abc@flintstone.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("name").GetString().Should().Be("ABC");
-            obj.GetProperty("recipients")[1].GetProperty("tags")[0].GetString().Should().Be("driver");
-            obj.GetProperty("recipients")[1].GetProperty("tags")[1].GetString().Should().Be("flintstone");
-        
-            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("age").GetString().Should().Be("52");
-            obj.GetProperty("recipients")[1].GetProperty("metadata").GetProperty("place").GetString().Should().Be("MD");
-        
-            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("favorite_color").GetString().Should().Be("Sky Blue");
-            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("job").GetString().Should().Be("Driver");
+            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("favorite_color").GetString().ShouldBe("Sky Blue");
+            obj.GetProperty("recipients")[1].GetProperty("substitution_data").GetProperty("job").GetString().ShouldBe("Driver");
         }
 
     
@@ -265,7 +261,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateRecipientListResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.Should().Be("unique_id_4_graduate_students_list");
+            response.Results.Id.ShouldBe("unique_id_4_graduate_students_list");
         }
 
         [Fact]
@@ -349,8 +345,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveRecipientListResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.Should().Be("unique_id_4_graduate_students_list");
-            response.Results.Recipients.Count.Should().Be(3);
+            response.Results.Id.ShouldBe("unique_id_4_graduate_students_list");
+            response.Results.Recipients.Count.ShouldBe(3);
         }
 
         [Fact]
@@ -370,8 +366,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateRecipientListResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.Should().Be("unique_id_4_graduate_students_list");
-            response.Results.Name.Should().Be("updated_graduate_students");
+            response.Results.Id.ShouldBe("unique_id_4_graduate_students_list");
+            response.Results.Name.ShouldBe("updated_graduate_students");
 
         }
 
@@ -408,7 +404,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListRecipientListsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.Should().Be(2);
+            response.Results.Count.ShouldBe(2);
         }
     }
 }

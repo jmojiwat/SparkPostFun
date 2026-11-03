@@ -3,11 +3,12 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions;
-using FluentAssertions.LanguageExt;
+using Shouldly;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Analytics;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -16,25 +17,25 @@ public class AutomaticInlineSeedingTest
     [Theory(Skip = "The Automatic Inline Seeding API is available to the SparkPost Deliverability Add-On customers only."), AutomaticInlineSeedingAutoData]
     public async Task GetSeedingConfig_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await AutomaticInlineSeedingExtensions.GetSeedConfig()(env).IfFailThrow();
+        var response = await AutomaticInlineSeedingExtensions.GetSeedConfig().RunUnsafeAsync(env);
 
-        response.Should().BeRight(s => s.Results.Configs.Should().NotBeEmpty());
+        response.ShouldBeRight(s => s.Results.Configs.ShouldNotBeEmpty());
     }
     
     [Theory(Skip = "The Automatic Inline Seeding API is available to the SparkPost Deliverability Add-On customers only."), AutomaticInlineSeedingAutoData]
     public async Task ListActiveCampaigns_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await AutomaticInlineSeedingExtensions.ListActiveCampaigns()(env).IfFailThrow();
+        var response = await AutomaticInlineSeedingExtensions.ListActiveCampaigns().RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
     
     [Theory(Skip = "The Automatic Inline Seeding API is available to the SparkPost Deliverability Add-On customers only."), AutomaticInlineSeedingAutoData]
     public async Task GetOptions_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await AutomaticInlineSeedingExtensions.GetOptions()(env).IfFailThrow();
+        var response = await AutomaticInlineSeedingExtensions.GetOptions().RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
     
     private class AutomaticInlineSeedingAutoDataAttribute()

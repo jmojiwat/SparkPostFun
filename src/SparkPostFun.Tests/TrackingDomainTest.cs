@@ -3,10 +3,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Sending;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -15,8 +16,8 @@ public class TrackingDomainTest
     [Theory, TrackingDomainAutoData]
     public async Task RetrieveAccountInformation_returns_expected_result(SparkPostEnvironment env)
     {
-        var result = await TrackingDomainExtensions.ListTrackingDomains()(env).IfFailThrow();
-        result.Should().BeRight();
+        var result = await TrackingDomainExtensions.ListTrackingDomains().RunUnsafeAsync(env);
+        result.ShouldBeRight();
     }
 
     private class TrackingDomainAutoDataAttribute()

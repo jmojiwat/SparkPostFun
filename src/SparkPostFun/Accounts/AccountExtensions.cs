@@ -1,34 +1,29 @@
-﻿using System.Threading.Tasks;
-using LanguageExt;
+﻿using LanguageExt;
 using static SparkPostFun.ClientExtensions;
-using static LanguageExt.Prelude;
 
 namespace SparkPostFun.Accounts;
 
 public static class AccountExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveAccountResponse>>> RetrieveAccount()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveAccountResponse>> RetrieveAccount()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/account"
-            select env.Client.Get<RetrieveAccountResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveAccountResponse>>(
+            env => env.Client.Get<RetrieveAccountResponse>($"/api/{env.Version}/account")
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveAccountResponse>>> RetrieveAccount(string include)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveAccountResponse>> RetrieveAccount(string include)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/account?include={include}"
-            select env.Client.Get<RetrieveAccountResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveAccountResponse>>(
+            env => env.Client.Get<RetrieveAccountResponse>($"/api/{env.Version}/account?include={include}")
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, UpdateAccountResponse>>> UpdateAccount(int id, UpdateAccount request)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, UpdateAccountResponse>> UpdateAccount(int id, UpdateAccount request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/account/{id}"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<UpdateAccountResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateAccountResponse>>(
+            env => env.Client.Put($"/api/{env.Version}/account/{id}", request)
+                .MapAsync(ToResponse<UpdateAccountResponse>)
+            );
     }
 }

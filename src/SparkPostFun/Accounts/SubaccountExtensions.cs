@@ -7,50 +7,45 @@ namespace SparkPostFun.Accounts;
 
 public static class SubaccountExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<SubaccountErrorResponse, CreateSubaccountResponse>>>
+    public static Eff<SparkPostEnvironment, Either<SubaccountErrorResponse, CreateSubaccountResponse>>
         CreateSubaccount(CreateSubaccount request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/subaccounts"
-            select env.Client.Post(requestUrl, request)
-                .MapAsync(ToResponse<SubaccountErrorResponse, CreateSubaccountResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<SubaccountErrorResponse, CreateSubaccountResponse>>(
+            env => env.Client.Post(($"/api/{env.Version}/subaccounts"), request)
+                .MapAsync(ToResponse<SubaccountErrorResponse, CreateSubaccountResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSubaccountResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSubaccountResponse>>
         RetrieveSubaccount(int id)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/subaccounts/{id}"
-            select env.Client.Get<RetrieveSubaccountResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSubaccountResponse>>(
+            env => env.Client.Get<RetrieveSubaccountResponse>(($"/api/{env.Version}/subaccounts/{id}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<SubaccountErrorResponse, UpdateSubaccountResponse>>> 
+    public static Eff<SparkPostEnvironment, Either<SubaccountErrorResponse, UpdateSubaccountResponse>> 
         UpdateSubaccount(int id, UpdateSubaccount request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/subaccounts/{id}"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<SubaccountErrorResponse, UpdateSubaccountResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<SubaccountErrorResponse, UpdateSubaccountResponse>>(
+            env => env.Client.Put(($"/api/{env.Version}/subaccounts/{id}"), request)
+                .MapAsync(ToResponse<SubaccountErrorResponse, UpdateSubaccountResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListSubaccountsResponse>>> 
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListSubaccountsResponse>> 
         ListSubaccounts ()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/subaccounts"
-            select env.Client.Get<ListSubaccountsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListSubaccountsResponse>>(
+            env => env.Client.Get<ListSubaccountsResponse>(($"/api/{env.Version}/subaccounts"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSubaccountsSummaryResponse>>> 
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSubaccountsSummaryResponse>> 
         RetrieveSubaccountsSummary()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/subaccounts/summary"
-            select env.Client.Get<RetrieveSubaccountsSummaryResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSubaccountsSummaryResponse>>(
+            env => env.Client.Get<RetrieveSubaccountsSummaryResponse>(($"/api/{env.Version}/subaccounts/summary"))
+            );
     }
 }

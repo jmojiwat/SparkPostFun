@@ -3,10 +3,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Accounts;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -15,9 +16,9 @@ public class SubaccountTest
     [Theory, SubaccountAutoData]
     public async Task ListSubaccounts_returns_expected_result(SparkPostEnvironment env)
     {
-        var result = await SubaccountExtensions.ListSubaccounts()(env).IfFailThrow();
+        var result = await SubaccountExtensions.ListSubaccounts().RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     private class SubaccountAutoDataAttribute()

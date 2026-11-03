@@ -2,11 +2,12 @@
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Accounts;
 using Xunit;
 using static System.Reflection.Assembly;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -15,9 +16,9 @@ public class AccountTest
     [Theory, AccountAutoData]
     public async Task RetrieveAccount_returns_expected_result(SparkPostEnvironment env)
     {
-        var result = await AccountExtensions.RetrieveAccount("usage")(env).IfFailThrow();
+        var result = await AccountExtensions.RetrieveAccount("usage").RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     private class AccountAutoDataAttribute() : AutoDataAttribute(() => new Fixture().Customize(new Customization()));

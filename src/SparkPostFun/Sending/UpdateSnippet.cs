@@ -4,6 +4,6 @@
     {
         public string Name { get; init; }
         public SnippetContent Content { get; init; } = new();
-        public bool SharedWithSubaccounts { get; init; } = false;
+        public bool? SharedWithSubaccounts { get; init; }
     }
 }

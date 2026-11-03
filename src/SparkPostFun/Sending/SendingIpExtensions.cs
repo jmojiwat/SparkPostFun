@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using LanguageExt;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 using static SparkPostFun.ClientExtensions;
 using static LanguageExt.Prelude;
 
@@ -7,30 +8,27 @@ namespace SparkPostFun.Sending
 {
     public static class SendingIpExtensions
     {
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListSendingIpsResponse>>> ListSendingIps()
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListSendingIpsResponse>> ListSendingIps()
         {
-            return 
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/sending-ips"
-                select env.Client.Get<ListSendingIpsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListSendingIpsResponse>>(
+            env => env.Client.Get<ListSendingIpsResponse>(($"/api/{env.Version}/sending-ips"))
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSendingIpResponse>>> RetrieveSendingIp(string externalIp)
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSendingIpResponse>> RetrieveSendingIp(string externalIp)
         {
-            return 
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/sending-ips/{externalIp}"
-                select env.Client.Get<RetrieveSendingIpResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSendingIpResponse>>(
+            env => env.Client.Get<RetrieveSendingIpResponse>(($"/api/{env.Version}/sending-ips/{EscapePath(externalIp)}"))
+            );
         }
 
-        public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, UpdateSendingIpResponse>>> UpdateSendingIp(string externalIp,
+        public static Eff<SparkPostEnvironment, Either<ErrorResponse, UpdateSendingIpResponse>> UpdateSendingIp(string externalIp,
             UpdateSendingIp updateSendingIp)
         {
-            return 
-                from env in ask<SparkPostEnvironment>()
-                let requestUrl = $"/api/{env.Version}/sending-ips/{externalIp}"
-                select env.Client.Put(requestUrl, updateSendingIp)
-                    .MapAsync(ToResponse<UpdateSendingIpResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateSendingIpResponse>>(
+            env => env.Client.Put(($"/api/{env.Version}/sending-ips/{EscapePath(externalIp)}"), updateSendingIp)
+                .MapAsync(ToResponse<UpdateSendingIpResponse>)
+            );
         }
     }
 }

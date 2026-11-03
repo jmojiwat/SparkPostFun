@@ -14,7 +14,7 @@ namespace SparkPostFun.Sending
             @this with { ReturnPath = returnPath };
 
         internal static Recipient WithSubstitutionData(this Recipient @this, IDictionary<string, object> substitutionData) =>
-            @this with { Metadata = substitutionData };
+            @this with { SubstitutionData = substitutionData };
 
         internal static Recipient WithTags(this Recipient @this, IList<string> tags) =>
             @this with { Tags = tags };

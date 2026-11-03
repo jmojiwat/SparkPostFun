@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -37,7 +37,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListSendingIpsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.Should().Be(2);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -59,7 +59,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSendingIpResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.ExternalIp.Should().Be("123.45.67.89");
+            response!.Results.ExternalIp.ShouldBe("123.45.67.89");
         }
 
         [Fact]
@@ -78,9 +78,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("ip_pool").GetString().Should().Be("too_cool_for_pool");
+obj.GetProperty("ip_pool").GetString().ShouldBe("too_cool_for_pool");
         }
 
         [Fact]
@@ -94,7 +92,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateSendingIpResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Message.Should().Be("Updated Sending IP.");
+            response!.Results.Message.ShouldBe("Updated Sending IP.");
         }
     }
 }

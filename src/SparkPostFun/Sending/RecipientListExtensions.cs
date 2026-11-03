@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using LanguageExt;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 using static SparkPostFun.ClientExtensions;
 using static LanguageExt.Prelude;
 
@@ -7,71 +8,64 @@ namespace SparkPostFun.Sending;
 
 public static class RecipientListExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CreateRecipientListResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateRecipientListResponse>>
         CreateRecipientList(CreateRecipientList request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists"
-            select env.Client.Post(requestUrl, request)
-                .MapAsync(ToResponse<CreateRecipientListResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateRecipientListResponse>>(
+            env => env.Client.Post(($"/api/{env.Version}/recipient-lists"), request)
+                .MapAsync(ToResponse<CreateRecipientListResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CreateRecipientListResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateRecipientListResponse>>
         CreateRecipientList(CreateRecipientList request,
             int numberOfRecipientErrors)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists?num_rcpt_errors={numberOfRecipientErrors}"
-            select env.Client.Post(requestUrl, request)
-                .MapAsync(ToResponse<CreateRecipientListResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateRecipientListResponse>>(
+            env => env.Client.Post(($"/api/{env.Version}/recipient-lists?num_rcpt_errors={numberOfRecipientErrors}"), request)
+                .MapAsync(ToResponse<CreateRecipientListResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> DeleteRecipientList(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteRecipientList(
         string id)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists/{id}"
-            select env.Client.Delete(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Delete(($"/api/{env.Version}/recipient-lists/{EscapePath(id)}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListRecipientListsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListRecipientListsResponse>>
         ListRecipientLists()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists"
-            select env.Client.Get<ListRecipientListsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListRecipientListsResponse>>(
+            env => env.Client.Get<ListRecipientListsResponse>(($"/api/{env.Version}/recipient-lists"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveRecipientListResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveRecipientListResponse>>
         RetrieveRecipientList(string id, bool showRecipients = false)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists/{id}?show_recipients={showRecipients}"
-            select env.Client.Get<RetrieveRecipientListResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveRecipientListResponse>>(
+            env => env.Client.Get<RetrieveRecipientListResponse>(($"/api/{env.Version}/recipient-lists/{EscapePath(id)}?show_recipients={ToApiValue(showRecipients)}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, UpdateRecipientListResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, UpdateRecipientListResponse>>
         UpdateRecipientList(string id, UpdateRecipientList request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists/{id}"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<UpdateRecipientListResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateRecipientListResponse>>(
+            env => env.Client.Put(($"/api/{env.Version}/recipient-lists/{EscapePath(id)}"), request)
+                .MapAsync(ToResponse<UpdateRecipientListResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, UpdateRecipientListResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, UpdateRecipientListResponse>>
         UpdateRecipientList(string id, UpdateRecipientList request, int numberOfRecipientErrors)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/recipient-lists/{id}?num_rcpt_errors={numberOfRecipientErrors}"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<UpdateRecipientListResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateRecipientListResponse>>(
+            env => env.Client.Put(($"/api/{env.Version}/recipient-lists/{EscapePath(id)}?num_rcpt_errors={numberOfRecipientErrors}"), request)
+                .MapAsync(ToResponse<UpdateRecipientListResponse>)
+            );
     }
 }

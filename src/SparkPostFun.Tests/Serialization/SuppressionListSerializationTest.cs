@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -44,15 +44,13 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("recipients")[0].GetProperty("recipient").GetString().ShouldBe("rcpt_1@example.com");
+            obj.GetProperty("recipients")[0].GetProperty("type").GetString().ShouldBe("transactional");
+            obj.GetProperty("recipients")[0].GetProperty("description").GetString().ShouldBe("User requested to not receive any transactional emails.");
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("recipients")[0].GetProperty("recipient").GetString().Should().Be("rcpt_1@example.com");
-            obj.GetProperty("recipients")[0].GetProperty("type").GetString().Should().Be("transactional");
-            obj.GetProperty("recipients")[0].GetProperty("description").GetString().Should().Be("User requested to not receive any transactional emails.");
-
-            obj.GetProperty("recipients")[1].GetProperty("recipient").GetString().Should().Be("rcpt_2@example.com");
-            obj.GetProperty("recipients")[1].GetProperty("type").GetString().Should().Be("non_transactional");
-            obj.GetProperty("recipients")[1].GetProperty("description").GetString().Should().Be("User requested to not receive any non-transactional emails.");
+            obj.GetProperty("recipients")[1].GetProperty("recipient").GetString().ShouldBe("rcpt_2@example.com");
+            obj.GetProperty("recipients")[1].GetProperty("type").GetString().ShouldBe("non_transactional");
+            obj.GetProperty("recipients")[1].GetProperty("description").GetString().ShouldBe("User requested to not receive any non-transactional emails.");
         }
 
         [Fact]
@@ -72,10 +70,8 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("type").GetString().Should().Be("transactional");
-            obj.GetProperty("description").GetString().Should().Be("Unsubscribe from newsletter");
+obj.GetProperty("type").GetString().ShouldBe("transactional");
+            obj.GetProperty("description").GetString().ShouldBe("Unsubscribe from newsletter");
         }
 
         [Fact]
@@ -92,7 +88,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<BulkCreateOrUpdateSuppressionsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Message.Should().Be("Suppression List successfully updated");
+            response.Results.Message.ShouldBe("Suppression List successfully updated");
         }
 
         [Fact]
@@ -109,7 +105,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateOrUpdateSuppressionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Message.Should().Be("Suppression list successfully updated");
+            response.Results.Message.ShouldBe("Suppression list successfully updated");
         }
 
         [Fact]
@@ -146,8 +142,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSuppressionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.TotalCount.Should().Be(2);
-            response.Results.Count.Should().Be(2);
+            response.TotalCount.ShouldBe(2);
+            response.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -191,8 +187,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<SearchSuppressionsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.TotalCount.Should().Be(3);
-            response.Results.Count.Should().Be(3);
+            response.TotalCount.ShouldBe(3);
+            response.Results.Count.ShouldBe(3);
         }
 
         [Fact]
@@ -215,8 +211,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSuppressionSummaryResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Compliance.Should().Be(1);
-            response.Results.Total.Should().Be(5437);
+            response.Results.Compliance.ShouldBe(1);
+            response.Results.Total.ShouldBe(5437);
         }
     }
 }

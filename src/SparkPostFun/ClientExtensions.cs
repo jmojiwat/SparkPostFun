@@ -1,10 +1,11 @@
 ﻿using LanguageExt;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net.Http;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
+using SparkPostFun.Sending;
 using static LanguageExt.Prelude;
 using static SparkPostFun.Infrastructure.JsonSerializerOptionsExtensions;
 
@@ -12,70 +13,117 @@ namespace SparkPostFun
 {
     public static class ClientExtensions
     {
+        private static readonly JsonSerializerOptions ResponseSerializerOptions = DefaultJsonSerializerOptions();
+
         internal static Uri BuildBaseUri(string host)
         {
             var builder = new UriBuilder("https", host);
             return builder.Uri;
         }
 
-        internal static Task<Either<ErrorResponse, TResponse>> ToResponse<TResponse>(HttpResponseMessage message) =>
-            message.IsSuccessStatusCode
-                ? ToValidResponse<TResponse>(message)
-                : ToError<TResponse>(message);
-
-        private static async Task<Either<ErrorResponse, TResponse>> ToError<TResponse>(HttpResponseMessage message)
+        internal static async Task<Either<ErrorResponse, TResponse>> ToResponse<TResponse>(HttpResponseMessage message)
         {
-            var errorResponse = await message.Content.ReadFromJsonAsync<ErrorResponse>().ConfigureAwait(false);
-            var error = Optional(errorResponse)
-                .Map(e => e with { StatusCode = message.StatusCode })
-                .Match(
-                    Left,
-                    () => Left(new ErrorResponse()));
-            
-            Trace.TraceError($"SparkPostSharp: {errorResponse}");
-            
-            return error;
+            using (message)
+            {
+                var body = await ReadBody(message).ConfigureAwait(false);
+
+                if (!message.IsSuccessStatusCode)
+                {
+                    var error = TryDeserialize<ErrorResponse>(body) ?? new ErrorResponse();
+                    error = error with { StatusCode = message.StatusCode, RawContent = body };
+                    if (error.Errors.Count == 0)
+                    {
+                        error = error with
+                        {
+                            Errors = new List<Error> { new() { Message = message.ReasonPhrase ?? message.StatusCode.ToString() } }
+                        };
+                    }
+
+                    Trace.TraceError($"SparkPostFun: {(int)message.StatusCode} {body}");
+                    return Left(error);
+                }
+
+                return ToSuccess<ErrorResponse, TResponse>(message, body,
+                    reason => new ErrorResponse
+                    {
+                        StatusCode = message.StatusCode,
+                        RawContent = body,
+                        Errors = new List<Error> { new() { Message = reason } }
+                    });
+            }
         }
 
-        private static async Task<Either<ErrorResponse, TResponse>> ToValidResponse<TResponse>(
-            HttpResponseMessage message)
+        internal static async Task<Either<TError, TResponse>> ToResponse<TError, TResponse>(HttpResponseMessage message)
+            where TError : BaseErrorResponse, new()
         {
-            return (await message.Content.ReadFromJsonAsync<TResponse>().ConfigureAwait(false))
-                .Apply(Right);
+            using (message)
+            {
+                var body = await ReadBody(message).ConfigureAwait(false);
+
+                if (!message.IsSuccessStatusCode)
+                {
+                    var error = (TryDeserialize<TError>(body) ?? new TError()) with
+                    {
+                        StatusCode = message.StatusCode,
+                        RawContent = body
+                    };
+
+                    Trace.TraceError($"SparkPostFun: {(int)message.StatusCode} {body}");
+                    return Left(error);
+                }
+
+                return ToSuccess<TError, TResponse>(message, body,
+                    _ => new TError { StatusCode = message.StatusCode, RawContent = body });
+            }
         }
 
-        internal static Task<Either<TError, TResponse>> ToResponse<TError, TResponse>(HttpResponseMessage message) where TError : BaseErrorResponse =>
-            message.IsSuccessStatusCode
-                ? ToValidResponse<TError, TResponse>(message)
-                : ToError<TError, TResponse>(message);
-
-        private static async Task<Either<TError, TResponse>> ToError<TError, TResponse>(HttpResponseMessage message) where TError : BaseErrorResponse
+        private static Either<TError, TResponse> ToSuccess<TError, TResponse>(HttpResponseMessage message, string body,
+            Func<string, TError> error)
         {
-            /*
-            var error = await message.Content.ReadFromJsonAsync<TError>().ConfigureAwait(false);
-            error = error with { StatusCode = message.StatusCode };
-            Trace.TraceError($"SparkPostSharp: {error}");
-            return Left(error);
-            */
-            
-            
-            var errorResponse = await message.Content.ReadFromJsonAsync<TError>().ConfigureAwait(false);
-            var error = Optional(errorResponse)
-                .Map(e => e with { StatusCode = message.StatusCode })
-                .Match(
-                    Left,
-                    () => Left(default(TError)));
-            
-            Trace.TraceError($"SparkPostSharp: {errorResponse}");
-            
-            return error;
-            
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                // e.g. 204 No Content from DELETE endpoints.
+                return typeof(TResponse) == typeof(Unit)
+                    ? Right((TResponse)(object)unit)
+                    : Left(error($"Empty response body ({(int)message.StatusCode})."));
+            }
+
+            if (typeof(TResponse) == typeof(Unit))
+            {
+                return Right((TResponse)(object)unit);
+            }
+
+            try
+            {
+                var response = JsonSerializer.Deserialize<TResponse>(body, ResponseSerializerOptions);
+                return response is null
+                    ? Left(error("Response body deserialized to null."))
+                    : Right(response);
+            }
+            catch (JsonException ex)
+            {
+                Trace.TraceError($"SparkPostFun: unable to deserialize {typeof(TResponse).Name}: {ex.Message}");
+                return Left(error($"Unable to deserialize {typeof(TResponse).Name}: {ex.Message}"));
+            }
         }
 
-        private static async Task<Either<TError, TResponse>> ToValidResponse<TError, TResponse>(HttpResponseMessage message)
+        private static async Task<string> ReadBody(HttpResponseMessage message) =>
+            message.Content is null
+                ? string.Empty
+                : await message.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+        private static T TryDeserialize<T>(string body) where T : class
         {
-            return (await message.Content.ReadFromJsonAsync<TResponse>().ConfigureAwait(false))
-                .Apply(Right);
+            if (string.IsNullOrWhiteSpace(body)) return null;
+
+            try
+            {
+                return JsonSerializer.Deserialize<T>(body, ResponseSerializerOptions);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
         }
     }
 }

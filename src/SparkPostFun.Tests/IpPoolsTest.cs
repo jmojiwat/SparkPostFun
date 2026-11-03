@@ -3,10 +3,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Sending;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -15,9 +16,9 @@ public class IpPoolsTest
     [Theory, IpPoolsAutoData]
     public async Task ListSendingIps_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await IpPoolExtensions.ListIpPools()(env).IfFailThrow();
+        var response = await IpPoolExtensions.ListIpPools().RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
     
     private class IpPoolsAutoDataAttribute() : AutoDataAttribute(() => new Fixture().Customize(new Customization()));

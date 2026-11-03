@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Accounts;
 using SparkPostFun.Infrastructure;
 using Xunit;
@@ -59,22 +59,20 @@ namespace SparkPostFun.Tests.Serialization
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-        using var scope = new AssertionScope();
-        obj.GetProperty("name").GetString().Should().Be("Sparkle Ponies");
-        obj.GetProperty("key_label").GetString().Should().Be("API Key for Sparkle Ponies Subaccount");
-        obj.GetProperty("key_grants")[0].GetString().Should().Be("smtp/inject");
-        obj.GetProperty("key_grants")[1].GetString().Should().Be("sending_domains/manage");
-        obj.GetProperty("key_grants")[2].GetString().Should().Be("message_events/view");
-        obj.GetProperty("key_grants")[3].GetString().Should().Be("suppression_lists/manage");
-        obj.GetProperty("key_grants")[4].GetString().Should().Be("tracking_domains/view");
-        obj.GetProperty("key_grants")[5].GetString().Should().Be("tracking_domains/manage");
-        obj.GetProperty("key_grants")[6].GetString().Should().Be("webhooks/modify");
-        obj.GetProperty("key_grants")[7].GetString().Should().Be("webhooks/view");
+obj.GetProperty("name").GetString().ShouldBe("Sparkle Ponies");
+        obj.GetProperty("key_label").GetString().ShouldBe("API Key for Sparkle Ponies Subaccount");
+        obj.GetProperty("key_grants")[0].GetString().ShouldBe("smtp/inject");
+        obj.GetProperty("key_grants")[1].GetString().ShouldBe("sending_domains/manage");
+        obj.GetProperty("key_grants")[2].GetString().ShouldBe("message_events/view");
+        obj.GetProperty("key_grants")[3].GetString().ShouldBe("suppression_lists/manage");
+        obj.GetProperty("key_grants")[4].GetString().ShouldBe("tracking_domains/view");
+        obj.GetProperty("key_grants")[5].GetString().ShouldBe("tracking_domains/manage");
+        obj.GetProperty("key_grants")[6].GetString().ShouldBe("webhooks/modify");
+        obj.GetProperty("key_grants")[7].GetString().ShouldBe("webhooks/view");
         
-        obj.GetProperty("key_valid_ips").GetArrayLength().Should().Be(0);
-        obj.GetProperty("ip_pool").GetString().Should().BeEmpty();
-        obj.GetProperty("options").GetProperty("deliverability").GetBoolean().Should().BeTrue();
+        obj.GetProperty("key_valid_ips").GetArrayLength().ShouldBe(0);
+        obj.GetProperty("ip_pool").GetString().ShouldBeEmpty();
+        obj.GetProperty("options").GetProperty("deliverability").GetBoolean().ShouldBe(true);
     }
 
     [Fact]
@@ -97,11 +95,9 @@ namespace SparkPostFun.Tests.Serialization
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-        using var scope = new AssertionScope();
-        obj.GetProperty("name").GetString().Should().Be("Hey Joe! Garrage and Parts");
-        obj.GetProperty("status").GetString().Should().Be("suspended");
-        obj.GetProperty("ip_pool").GetString().Should().BeEmpty();
+obj.GetProperty("name").GetString().ShouldBe("Hey Joe! Garrage and Parts");
+        obj.GetProperty("status").GetString().ShouldBe("suspended");
+        obj.GetProperty("ip_pool").GetString().ShouldBeEmpty();
     }
 
     [Fact]
@@ -125,9 +121,7 @@ namespace SparkPostFun.Tests.Serialization
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-        using var scope = new AssertionScope();
-        obj.GetProperty("options").GetProperty("deliverability").GetBoolean().Should().BeTrue();
+obj.GetProperty("options").GetProperty("deliverability").GetBoolean().ShouldBe(true);
     }
 
         [Fact]
@@ -162,7 +156,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<Subaccount>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Should().BeEquivalentTo(subaccount);
+            response.ShouldBeEquivalentTo(subaccount);
         }
 
         [Fact]
@@ -182,10 +176,10 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateSubaccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.SubaccountId.Should().Be(888);
-            response.Results.Key.Should().Be("cf806c8c472562ab98ad5acac1d1b06cbd1fb438");
-            response.Results.Label.Should().Be("API Key for Sparkle Ponies Subaccount");
-            response.Results.ShortKey.Should().Be("cf80");
+            response!.Results.SubaccountId.ShouldBe(888);
+            response.Results.Key.ShouldBe("cf806c8c472562ab98ad5acac1d1b06cbd1fb438");
+            response.Results.Label.ShouldBe("API Key for Sparkle Ponies Subaccount");
+            response.Results.ShortKey.ShouldBe("cf80");
 
         }
 
@@ -210,12 +204,12 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSubaccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be(123);
-            response.Results.Name.Should().Be("Joes Garage");
-            response.Results.Status.Should().Be(SubaccountStatus.Active);
-            response.Results.ComplianceStatus.Should().Be("active");
-            response.Results.IpPool.Should().Be("assigned_ip_pool");
-            response.Results.Options.Deliverability.Should().Be(false);
+            response!.Results.Id.ShouldBe(123);
+            response.Results.Name.ShouldBe("Joes Garage");
+            response.Results.Status.ShouldBe(SubaccountStatus.Active);
+            response.Results.ComplianceStatus.ShouldBe("active");
+            response.Results.IpPool.ShouldBe("assigned_ip_pool");
+            response.Results.Options.Deliverability.ShouldBe(false);
         }
 
         [Fact]
@@ -229,7 +223,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateSubaccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Message.Should().Be("Successfully updated subaccount information");
+            response!.Results.Message.ShouldBe("Successfully updated subaccount information");
         }
 
         [Fact]
@@ -273,20 +267,20 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListSubaccountsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results[0].Id.Should().Be(123);
-            response.Results[0].Name.Should().Be("Joe's Garage");
-            response.Results[0].Status.Should().Be(SubaccountStatus.Active);
-            response.Results[0].Options.Deliverability.Should().BeTrue();
+            response!.Results[0].Id.ShouldBe(123);
+            response.Results[0].Name.ShouldBe("Joe's Garage");
+            response.Results[0].Status.ShouldBe(SubaccountStatus.Active);
+            response.Results[0].Options.Deliverability.ShouldBe(true);
 
-            response.Results[1].Id.Should().Be(456);
-            response.Results[1].Name.Should().Be("SharkPost");
-            response.Results[1].Status.Should().Be(SubaccountStatus.Active);
-            response.Results[1].Options.Deliverability.Should().BeTrue();
+            response.Results[1].Id.ShouldBe(456);
+            response.Results[1].Name.ShouldBe("SharkPost");
+            response.Results[1].Status.ShouldBe(SubaccountStatus.Active);
+            response.Results[1].Options.Deliverability.ShouldBe(true);
 
-            response.Results[2].Id.Should().Be(789);
-            response.Results[2].Name.Should().Be("Dev Avocado");
-            response.Results[2].Status.Should().Be(SubaccountStatus.Suspended);
-            response.Results[2].Options.Deliverability.Should().BeTrue();
+            response.Results[2].Id.ShouldBe(789);
+            response.Results[2].Name.ShouldBe("Dev Avocado");
+            response.Results[2].Status.ShouldBe(SubaccountStatus.Suspended);
+            response.Results[2].Options.Deliverability.ShouldBe(true);
         }
 
         [Fact]
@@ -303,7 +297,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSubaccountsSummaryResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Total.Should().Be(46);
+            response!.Results.Total.ShouldBe(46);
         }
     }
 }

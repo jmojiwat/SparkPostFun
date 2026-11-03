@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+﻿using System.Globalization;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System;
@@ -6,6 +7,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using LanguageExt;
+using static LanguageExt.Prelude;
 using static SparkPostFun.Infrastructure.JsonSerializerOptionsExtensions;
 using static SparkPostFun.ClientExtensions;
 
@@ -13,10 +15,18 @@ namespace SparkPostFun
 {
     public class Client : IDisposable
     {
+        internal const string SubaccountHeader = "X-MSYS-SUBACCOUNT";
+
         private readonly HttpClient httpClient;
+        private readonly bool ownsHttpClient;
         public string ApiKey { get; }
         public string Host { get; }
         public string Version { get; }
+
+        /// <summary>
+        /// When set, every request is sent with the X-MSYS-SUBACCOUNT header.
+        /// </summary>
+        public Option<int> SubaccountId { get; }
 
         private static readonly JsonSerializerOptions JsonSerializerOptions1 = DefaultJsonSerializerOptions();
 
@@ -24,91 +34,116 @@ namespace SparkPostFun
         {
             this.httpClient = httpClient;
             InitializeHttpClient(this.httpClient, apiKey, host);
+            ownsHttpClient = true;
             ApiKey = apiKey;
             Host = host;
             Version = version;
         }
 
+        private Client(Client parent, Option<int> subaccountId)
+        {
+            httpClient = parent.httpClient;
+            ownsHttpClient = false;
+            ApiKey = parent.ApiKey;
+            Host = parent.Host;
+            Version = parent.Version;
+            SubaccountId = subaccountId;
+        }
+
+        /// <summary>
+        /// Returns a client that shares the same HttpClient but sends requests on behalf of a subaccount.
+        /// Disposing the returned client does not dispose the shared HttpClient.
+        /// </summary>
+        public Client WithSubaccount(int subaccountId) => new(this, Some(subaccountId));
+
+        /// <summary>
+        /// Returns a client that shares the same HttpClient and sends requests as the primary account (no subaccount header).
+        /// </summary>
+        public Client WithPrimaryAccount() => new(this, None);
+
         private static void InitializeHttpClient(HttpClient httpClient, string apiKey, string host)
         {
             httpClient.DefaultRequestHeaders.Accept.Clear();
             httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            httpClient.DefaultRequestHeaders.Remove("User-Agent");
             httpClient.DefaultRequestHeaders.Add("User-Agent", "SparkPostFun");
             httpClient.BaseAddress = BuildBaseUri(host);
-            httpClient.DefaultRequestHeaders.Add("Authorization", apiKey);
+            httpClient.DefaultRequestHeaders.Remove("Authorization");
+            httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", apiKey);
         }
 
-        public Task<HttpResponseMessage> Post<TRequest>(string requestUri, TRequest request)
+        private Task<HttpResponseMessage> Send(HttpMethod method, string requestUri, HttpContent content, Option<int> subaccountId)
         {
-            return httpClient.PostAsJsonAsync(requestUri, request, JsonSerializerOptions1, CancellationToken.None);
-        }
-
-        public async Task<HttpResponseMessage> Post(string requestUri)
-        {
-            var request = new HttpRequestMessage
+            var request = new HttpRequestMessage(method, new Uri(requestUri, UriKind.Relative))
             {
-                Method = HttpMethod.Post,
-                RequestUri = new Uri(requestUri, UriKind.Relative)
+                Content = content
             };
-            return await httpClient.SendAsync(request, CancellationToken.None);
+
+            (subaccountId | SubaccountId).Iter(id =>
+                request.Headers.Add(SubaccountHeader, id.ToString(CultureInfo.InvariantCulture)));
+
+            return SendAndDispose(request);
         }
 
-        public Task<HttpResponseMessage> Put<TRequest>(string requestUri, TRequest request)
+        private async Task<HttpResponseMessage> SendAndDispose(HttpRequestMessage request)
         {
-            return httpClient.PutAsJsonAsync(requestUri, request, JsonSerializerOptions1, CancellationToken.None);
+            using (request)
+            {
+                return await httpClient.SendAsync(request, CancellationToken.None).ConfigureAwait(false);
+            }
         }
 
-        public Task<HttpResponseMessage> PutWithSubaccount<TRequest>(string requestUri, TRequest request, int subaccountId)
-        {
-            var content = JsonSerializer.Serialize(request, JsonSerializerOptions1);
-            using var requestMessage = new HttpRequestMessage(HttpMethod.Put, requestUri);
-            requestMessage.Content = new StringContent(content);
-            
-            requestMessage.Headers.Add("X-MSYS-SUBACCOUNT", subaccountId.ToString());
-            return httpClient.SendAsync(requestMessage, CancellationToken.None);
-        }
+        private static HttpContent ToJsonContent<TRequest>(TRequest request) =>
+            JsonContent.Create(request, options: JsonSerializerOptions1);
+
+        public Task<HttpResponseMessage> Post<TRequest>(string requestUri, TRequest request) =>
+            Send(HttpMethod.Post, requestUri, ToJsonContent(request), None);
+
+        public Task<HttpResponseMessage> Post(string requestUri) =>
+            Send(HttpMethod.Post, requestUri, null, None);
+
+        public Task<HttpResponseMessage> Put<TRequest>(string requestUri, TRequest request) =>
+            Send(HttpMethod.Put, requestUri, ToJsonContent(request), None);
+
+        public Task<HttpResponseMessage> PutWithSubaccount<TRequest>(string requestUri, TRequest request, int subaccountId) =>
+            Send(HttpMethod.Put, requestUri, ToJsonContent(request), Some(subaccountId));
 
         public async Task<Either<ErrorResponse, TResponse>> Get<TResponse>(string requestUri)
         {
-            var message = await httpClient.GetAsync(requestUri, CancellationToken.None);
-            return await ToResponse<TResponse>(message);
+            var message = await Send(HttpMethod.Get, requestUri, null, None).ConfigureAwait(false);
+            return await ToResponse<TResponse>(message).ConfigureAwait(false);
         }
 
         public async Task<Either<ErrorResponse, TResponse>> GetWithSubaccount<TResponse>(string requestUri, int subaccountId)
         {
-            using var requestMessage = new HttpRequestMessage(HttpMethod.Get, requestUri);
-            requestMessage.Headers.Add("X-MSYS-SUBACCOUNT", subaccountId.ToString());
-            var message = await httpClient.SendAsync(requestMessage, CancellationToken.None);
-            return await ToResponse<TResponse>(message);
+            var message = await Send(HttpMethod.Get, requestUri, null, Some(subaccountId)).ConfigureAwait(false);
+            return await ToResponse<TResponse>(message).ConfigureAwait(false);
         }
 
-        public async Task<Either<TError, TResponse>> Get<TError, TResponse>(string requestUri) where TError : BaseErrorResponse
+        public async Task<Either<TError, TResponse>> Get<TError, TResponse>(string requestUri) where TError : BaseErrorResponse, new()
         {
-            var message = await httpClient.GetAsync(requestUri, CancellationToken.None);
-            return await ToResponse<TError, TResponse>(message);
+            var message = await Send(HttpMethod.Get, requestUri, null, None).ConfigureAwait(false);
+            return await ToResponse<TError, TResponse>(message).ConfigureAwait(false);
         }
 
         public async Task<Either<ErrorResponse, Unit>> Delete(string requestUri)
         {
-            var message = await httpClient.DeleteAsync(requestUri, CancellationToken.None);
-            return await ToResponse<Unit>(message);
+            var message = await Send(HttpMethod.Delete, requestUri, null, None).ConfigureAwait(false);
+            return await ToResponse<Unit>(message).ConfigureAwait(false);
         }
 
         public async Task<Either<ErrorResponse, Unit>> Delete<TRequest>(string requestUri, TRequest request)
         {
-            var httpRequestMessage = new HttpRequestMessage
-            {
-                Content = JsonContent.Create(request, null, JsonSerializerOptions1),
-                Method = HttpMethod.Delete,
-                RequestUri = new Uri(requestUri, UriKind.Relative)
-            };
-            var message = await httpClient.SendAsync(httpRequestMessage, CancellationToken.None);
-            return await ToResponse<Unit>(message);
+            var message = await Send(HttpMethod.Delete, requestUri, ToJsonContent(request), None).ConfigureAwait(false);
+            return await ToResponse<Unit>(message).ConfigureAwait(false);
         }
 
         public void Dispose()
         {
-            httpClient.Dispose();
+            if (ownsHttpClient)
+            {
+                httpClient.Dispose();
+            }
         }
     }
 }

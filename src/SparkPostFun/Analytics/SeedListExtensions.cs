@@ -6,20 +6,18 @@ namespace SparkPostFun.Analytics;
 
 public static class SeedListExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SeedListResponse>>> RetrieveSeedList()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedListResponse>> RetrieveSeedList()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/seeds"
-            select env.Client.Get<SeedListResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedListResponse>>(
+            env => env.Client.Get<SeedListResponse>(($"/api/{env.Version}/seeds"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SeedListResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedListResponse>>
         RetrieveSubaccountSeedList(int subaccountId)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/seeds"
-            select env.Client.GetWithSubaccount<SeedListResponse>(requestUrl, subaccountId);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedListResponse>>(
+            env => env.Client.GetWithSubaccount<SeedListResponse>(($"/api/{env.Version}/seeds"), subaccountId)
+            );
     }
 }

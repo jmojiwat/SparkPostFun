@@ -3,10 +3,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Sending;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -15,9 +16,9 @@ public class SendingDomainTest
     [Theory, SendingDomainAutoData]
     public async Task ListSendingDomains_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await SendingDomainExtensions.ListSendingDomains()(env).IfFailThrow();
+        var response = await SendingDomainExtensions.ListSendingDomains().RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
     
     private class SendingDomainAutoDataAttribute()

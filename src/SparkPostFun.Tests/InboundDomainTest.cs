@@ -3,12 +3,13 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions;
-using FluentAssertions.Execution;
-using FluentAssertions.LanguageExt;
+using Shouldly;
+
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Receiving;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -18,37 +19,33 @@ public class InboundDomainTest
     public async Task CreateInboundDomain_returns_expected_result(SparkPostEnvironment env)
     {
         var request = new CreateInboundDomainRequest("indbound.example.com");
-        var response = await InboundDomainExtensions.CreateInboundDomain(request)(env).IfFailThrow();
+        var response = await InboundDomainExtensions.CreateInboundDomain(request).RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
 
     [Theory, InboundDomainAutoData]
     public async Task RetrieveInboundDomain_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await InboundDomainExtensions.RetrieveInboundDomain("indbound.example.com")(env).IfFailThrow();
-
-        using var scope = new AssertionScope();
-        response.Should().BeRight();
-        response.IfRight(r => r.Results.Domain.Should().NotBeEmpty());
+        var response = await InboundDomainExtensions.RetrieveInboundDomain("indbound.example.com").RunUnsafeAsync(env);
+response.ShouldBeRight();
+        response.IfRight(r => r.Results.Domain.ShouldNotBeEmpty());
     }
 
     [Theory, InboundDomainAutoData]
     public async Task DeleteInboundDomain_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await InboundDomainExtensions.DeleteInboundDomain("indbound.example.com")(env).IfFailThrow();
+        var response = await InboundDomainExtensions.DeleteInboundDomain("indbound.example.com").RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
 
     [Theory, InboundDomainAutoData]
     public async Task ListInboundDomains_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await InboundDomainExtensions.ListInboundDomains()(env).IfFailThrow();
-
-        using var scope = new AssertionScope();
-        response.Should().BeRight();
-        response.IfRight(r => r.Results.Should().BeEmpty());
+        var response = await InboundDomainExtensions.ListInboundDomains().RunUnsafeAsync(env);
+response.ShouldBeRight();
+        response.IfRight(r => r.Results.ShouldBeEmpty());
     }
 
     private class InboundDomainAutoDataAttribute()

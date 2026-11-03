@@ -15,6 +15,6 @@ namespace SparkPostFun.Sending
         public DateTimeOffset? LastUpdateTime { get; init; }
         public DateTimeOffset? LastUse { get; init; }
         public bool? SharedWithSubaccounts { get; init; }
-        public bool? SubaccountId { get; init; }
+        public int? SubaccountId { get; init; }
     }
 }

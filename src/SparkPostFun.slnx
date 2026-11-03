@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SparkPostFun.Tests/SparkPostFun.Tests.csproj">
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="SparkPostFun/SparkPostFun.csproj" />
+</Solution>

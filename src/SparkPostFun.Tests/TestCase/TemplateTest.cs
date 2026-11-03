@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using SparkPostFun.Sending;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests.TestCase
 {
@@ -53,9 +54,9 @@ namespace SparkPostFun.Tests.TestCase
                 .WithSubstitutionData(substitutionData)
                 .WithReturnPath(returnPath);
             
-            var response = await TransmissionExtensions.CreateTransmission(transmission)(fixture.SparkPostEnvironment).IfFailThrow();
+            var response = await TransmissionExtensions.CreateTransmission(transmission).RunUnsafeAsync(fixture.SparkPostEnvironment);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using LanguageExt;
 using static LanguageExt.Prelude;
 using static SparkPostFun.ClientExtensions;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 
 [assembly: InternalsVisibleTo("SparkPostFun.Tests")]
 
@@ -12,35 +13,32 @@ namespace SparkPostFun.Sending;
 
 public static class TransmissionExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CreateTransmissionResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>
         CreateTransmission(TransmissionRequest request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/transmissions/"
-            let requestWithParsedRecipients = HandleCcAndBccRecipients(request)
-            select env.Client.Post(requestUrl, requestWithParsedRecipients)
-                .MapAsync(ToResponse<CreateTransmissionResponse>);
+        var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>(
+            env => env.Client.Post(($"/api/{env.Version}/transmissions/"), requestWithParsedRecipients)
+                .MapAsync(ToResponse<CreateTransmissionResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CreateTransmissionResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>
         CreateTransmission(TransmissionRequest request, int maximumRecipientErrors)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/transmissions/?{maximumRecipientErrors}"
-            let requestWithParsedRecipients = HandleCcAndBccRecipients(request)
-            select env.Client.Post(requestUrl, requestWithParsedRecipients)
-                .MapAsync(ToResponse<CreateTransmissionResponse>);
+        var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>(
+            env => env.Client.Post($"/api/{env.Version}/transmissions?num_rcpt_errors={maximumRecipientErrors}", requestWithParsedRecipients)
+                .MapAsync(ToResponse<CreateTransmissionResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>>
         DeleteScheduledTransmissionsByCampaign(string campaignId)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/transmissions?campaign_id={campaignId}"
-            select env.Client.Delete(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Delete($"/api/{env.Version}/transmissions?campaign_id={EscapePath(campaignId)}")
+            );
     }
 
     public static TransmissionRequest CreateTransmissionRequest(Recipient recipient, InlineContent content)
@@ -199,16 +197,12 @@ public static class TransmissionExtensions
     {
         var (to, cc, bcc) = CategorizeRecipients(recipients);
 
-        var firstToRecipientEmail = to.Map(r => r.Address.Email).HeadOrNone().IfNone("null");
+        // Without a To recipient there is nothing meaningful to put in header_to, so leave it unset.
+        var firstToRecipientEmail = to.Select(r => r.Address.Email).FirstOrDefault();
 
-        var ccRecipients = cc
-            .Filter(r => r.Type == RecipientType.Cc)
-            .Map(r => ToCcOrBccTransmissionRecipient(firstToRecipientEmail, r))
-            .ToList();
+        var ccRecipients = cc.Select(r => ToCcOrBccTransmissionRecipient(firstToRecipientEmail, r));
 
-        var bccRecipients = bcc
-            .Filter(r => r.Type == RecipientType.Bcc)
-            .Map(r => ToCcOrBccTransmissionRecipient(firstToRecipientEmail, r));
+        var bccRecipients = bcc.Select(r => ToCcOrBccTransmissionRecipient(firstToRecipientEmail, r));
 
         return to.Concat(ccRecipients).Concat(bccRecipients);
     }
@@ -234,27 +228,30 @@ public static class TransmissionExtensions
     private static (IList<Recipient>, IList<Recipient>, IList<Recipient>) CategorizeRecipients(
         IList<Recipient> recipients)
     {
-        var toRecipients = recipients.Filter(r => r.Type == RecipientType.To).ToList();
-        var ccRecipients = recipients.Filter(r => r.Type == RecipientType.Cc).ToList();
-        var bccRecipients = recipients.Filter(r => r.Type == RecipientType.Bcc).ToList();
+        var toRecipients = Seq((IEnumerable<Recipient>)recipients).Filter(r => r.Type == RecipientType.To).ToList();
+        var ccRecipients = Seq((IEnumerable<Recipient>)recipients).Filter(r => r.Type == RecipientType.Cc).ToList();
+        var bccRecipients = Seq((IEnumerable<Recipient>)recipients).Filter(r => r.Type == RecipientType.Bcc).ToList();
 
         return (toRecipients, ccRecipients, bccRecipients);
     }
 
     private static InlineContent AddContentCcHeader(InlineContent content, IEnumerable<Recipient> recipients)
     {
-        var ccRecipients = recipients.Filter(r => r.Type == RecipientType.Cc).ToList();
+        var ccRecipients = Seq(recipients).Filter(r => r.Type == RecipientType.Cc).ToList();
 
         if (ccRecipients.Any())
         {
-            var ccHeader = ccRecipients.Map(r => r.Address.Email).Apply(es => string.Join(',', es));
-            var contentWithHeaders = content.Headers == null
-                ? content with { Headers = new Dictionary<string, string>() }
-                : content;
+            // Copy the headers so the caller's dictionary is never mutated, and keep a CC header the caller set explicitly.
+            var headers = content.Headers == null
+                ? new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(content.Headers, System.StringComparer.OrdinalIgnoreCase);
 
-            contentWithHeaders.Headers["CC"] = ccHeader;
+            if (!headers.ContainsKey("CC"))
+            {
+                headers["CC"] = string.Join(',', ccRecipients.Select(r => r.Address.Email));
+            }
 
-            return contentWithHeaders;
+            return content with { Headers = headers };
         }
 
         return content;

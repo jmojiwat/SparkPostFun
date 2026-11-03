@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using SparkPostFun.Analytics;
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
@@ -18,7 +18,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("non_transactional");
+            json.ShouldContain("non_transactional");
         }
 
         [Fact]
@@ -28,7 +28,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("spam_complaint");
+            json.ShouldContain("spam_complaint");
         }
 
         [Fact]
@@ -38,7 +38,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("b2b");
+            json.ShouldContain("b2b");
         }
     
         [Fact]
@@ -48,7 +48,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("1min");
+            json.ShouldContain("1min");
         }
 
         [Fact]
@@ -58,7 +58,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("oauth2");
+            json.ShouldContain("oauth2");
         }
 
         [Fact]
@@ -68,7 +68,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("count_unique_clicked");
+            json.ShouldContain("count_unique_clicked");
         }
 
         [Fact]
@@ -78,7 +78,7 @@ namespace SparkPostFun.Tests.Serialization
         
             var json = JsonSerializer.Serialize(value, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            json.Should().Contain("invalid_syntax");
+            json.ShouldContain("invalid_syntax");
         }
 
     }

@@ -7,100 +7,90 @@ namespace SparkPostFun.Analytics;
 
 public static class AutomaticInlineSeedingExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SeedConfigResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>
         GetSeedConfig()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/config"
-            select env.Client.Get<SeedConfigResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
+            env => env.Client.Get<SeedConfigResponse>(($"/api/{env.Version}/inline-seeds/config"))
+            );
     }
     
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SeedConfigResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>
         CreateSeedConfig(SeedConfig request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/config"
-            select env.Client.Post(requestUrl, request)
-                .MapAsync(ToResponse<SeedConfigResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
+            env => env.Client.Post(($"/api/{env.Version}/inline-seeds/config"), request)
+                .MapAsync(ToResponse<SeedConfigResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SeedConfigResponse>>> 
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>> 
         UpdateSeedConfig(string id, SeedConfig request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/config"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<SeedConfigResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
+            env => env.Client.Put(($"/api/{env.Version}/inline-seeds/config"), request)
+                .MapAsync(ToResponse<SeedConfigResponse>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListActiveCampaignsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>
         ListActiveCampaigns()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/status"
-            select env.Client.Get<ListActiveCampaignsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>(
+            env => env.Client.Get<ListActiveCampaignsResponse>(($"/api/{env.Version}/inline-seeds/status"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListActiveCampaignsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>
         ListActiveCampaigns(int subaccountId)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/status"
-            select env.Client.GetWithSubaccount<ListActiveCampaignsResponse>(requestUrl, subaccountId);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>(
+            env => env.Client.GetWithSubaccount<ListActiveCampaignsResponse>(($"/api/{env.Version}/inline-seeds/status"), subaccountId)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CheckCampainStatusResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CheckCampainStatusResponse>>
         CheckCampaignStatus(string id, string sendingDomain)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/status?id={id}&sending_domain={sendingDomain}"
-            select env.Client.Get<CheckCampainStatusResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CheckCampainStatusResponse>>(
+            env => env.Client.Get<CheckCampainStatusResponse>(($"/api/{env.Version}/inline-seeds/status?id={id}&sending_domain={sendingDomain}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SeedOptionsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedOptionsResponse>>
         GetOptions()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/options"
-            select env.Client.Get<SeedOptionsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedOptionsResponse>>(
+            env => env.Client.Get<SeedOptionsResponse>(($"/api/{env.Version}/inline-seeds/options"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SubaccountSeedOptionsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SubaccountSeedOptionsResponse>>
         GetSubaccountOptions(int subaccountId)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/options"
-            select env.Client.GetWithSubaccount<SubaccountSeedOptionsResponse>(requestUrl, subaccountId);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SubaccountSeedOptionsResponse>>(
+            env => env.Client.GetWithSubaccount<SubaccountSeedOptionsResponse>(($"/api/{env.Version}/inline-seeds/options"), subaccountId)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> 
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> 
         UpdateOptions(bool enabled)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/options"
-            let request = new UpdateOptions { Enabled = enabled }
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<Unit>);
+        var request = new UpdateOptions { Enabled = enabled };
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Put(($"/api/{env.Version}/inline-seeds/options"), request)
+                .MapAsync(ToResponse<Unit>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>>
         UpdateSubaccountOptions(bool enabled, int subaccountId)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inline-seeds/options"
-            let request = new UpdateOptions { Enabled = enabled }
-            select env.Client.PutWithSubaccount(requestUrl, request, subaccountId)
-                .MapAsync(ToResponse<Unit>);
+        var request = new UpdateOptions { Enabled = enabled };
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.PutWithSubaccount(($"/api/{env.Version}/inline-seeds/options"), request, subaccountId)
+                .MapAsync(ToResponse<Unit>)
+            );
     }
 
 }

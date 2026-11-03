@@ -3,12 +3,13 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions;
-using FluentAssertions.Execution;
-using FluentAssertions.LanguageExt;
+using Shouldly;
+
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Sending;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -17,11 +18,9 @@ public class RecipientValidationTest
     [Theory(Skip = "Need to pay for validation. Not tested."), RecipientValidationAutoData]
     public async Task EmailAddressValidation_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await RecipientValidationExtensions.EmailAddressValidation("jmojiwat@gmail.com")(env).IfFailThrow();
-
-        using var scope = new AssertionScope();
-        response.Should().BeRight();
-        response.IfRight(r => r.Results.Valid.Should().BeTrue());
+        var response = await RecipientValidationExtensions.EmailAddressValidation("jmojiwat@gmail.com").RunUnsafeAsync(env);
+response.ShouldBeRight();
+        response.IfRight(r => r.Results.Valid.ShouldBe(true));
     }
 
     private class RecipientValidationAutoDataAttribute()

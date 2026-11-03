@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -61,33 +61,31 @@ namespace SparkPostFun.Tests.Serialization
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().Should().BeFalse();
-            obj.GetProperty("options").GetProperty("transactional").GetBoolean().Should().BeTrue();
-            obj.GetProperty("options").GetProperty("ip_pool").GetString().Should().Be("my_ip_pool");
-            obj.GetProperty("options").GetProperty("inline_css").GetBoolean().Should().BeTrue();
+obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(false);
+            obj.GetProperty("options").GetProperty("transactional").GetBoolean().ShouldBe(true);
+            obj.GetProperty("options").GetProperty("ip_pool").GetString().ShouldBe("my_ip_pool");
+            obj.GetProperty("options").GetProperty("inline_css").GetBoolean().ShouldBe(true);
         
-            obj.GetProperty("description").GetString().Should().Be("Christmas Campaign Email");
-            obj.GetProperty("campaign_id").GetString().Should().Be("christmas_campaign");
+            obj.GetProperty("description").GetString().ShouldBe("Christmas Campaign Email");
+            obj.GetProperty("campaign_id").GetString().ShouldBe("christmas_campaign");
 
-            obj.GetProperty("metadata").GetProperty("user_type").GetString().Should().Be("students");
-            obj.GetProperty("metadata").GetProperty("education_level").GetString().Should().Be("college");
+            obj.GetProperty("metadata").GetProperty("user_type").GetString().ShouldBe("students");
+            obj.GetProperty("metadata").GetProperty("education_level").GetString().ShouldBe("college");
 
-            obj.GetProperty("substitution_data").GetProperty("sender").GetString().Should().Be("Big Store Team");
-            obj.GetProperty("substitution_data").GetProperty("holiday_name").GetString().Should().Be("Christmas");
+            obj.GetProperty("substitution_data").GetProperty("sender").GetString().ShouldBe("Big Store Team");
+            obj.GetProperty("substitution_data").GetProperty("holiday_name").GetString().ShouldBe("Christmas");
         
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilma@flintstone.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma Flintstone");
-            obj.GetProperty("recipients")[0].GetProperty("tags")[0].GetString().Should().Be("prehistoric");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("tags")[0].GetString().ShouldBe("prehistoric");
 
-            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("age").GetString().Should().Be("24");
-            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("place").GetString().Should().Be("Bedrock");
+            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("age").GetString().ShouldBe("24");
+            obj.GetProperty("recipients")[0].GetProperty("metadata").GetProperty("place").GetString().ShouldBe("Bedrock");
 
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("customer_type").GetString().Should().Be("Platinum");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("year").GetString().Should().Be("Freshman");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("customer_type").GetString().ShouldBe("Platinum");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("year").GetString().ShouldBe("Freshman");
 
-            obj.GetProperty("content").ValueKind.Should().Be(JsonValueKind.Object);
+            obj.GetProperty("content").ValueKind.ShouldBe(JsonValueKind.Object);
         }
 
         [Fact]
@@ -109,15 +107,13 @@ namespace SparkPostFun.Tests.Serialization
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("recipients").GetProperty("list_id").GetString().ShouldBe("christmas_sales_2013");
         
-            using var scope = new AssertionScope();
-            obj.GetProperty("recipients").GetProperty("list_id").GetString().Should().Be("christmas_sales_2013");
-        
-            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().Should().Be("Our Store");
-            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().Should().Be("deals@example.com");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("Big Christmas savings!");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("Hi {{name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get huge discount\n Hurry, this offer is only to {{user_type}}\n {{sender}}");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<p>Hi {{name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get huge discount\n</p><p>Hurry, this offer is only to {{user_type}}\n</p><p>{{sender}}</p>");
+            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().ShouldBe("Our Store");
+            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().ShouldBe("deals@example.com");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("Big Christmas savings!");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("Hi {{name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get huge discount\n Hurry, this offer is only to {{user_type}}\n {{sender}}");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<p>Hi {{name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get huge discount\n</p><p>Hurry, this offer is only to {{user_type}}\n</p><p>{{sender}}</p>");
         }
 
         [Fact]
@@ -197,27 +193,25 @@ namespace SparkPostFun.Tests.Serialization
             }
             */
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().Should().BeTrue();
-            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().Should().BeTrue();
+obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
+            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(true);
 
-            obj.GetProperty("metadata").GetProperty("user_type").GetString().Should().Be("students");
-            obj.GetProperty("metadata").GetProperty("education_level").GetString().Should().Be("college");
+            obj.GetProperty("metadata").GetProperty("user_type").GetString().ShouldBe("students");
+            obj.GetProperty("metadata").GetProperty("education_level").GetString().ShouldBe("college");
 
-            obj.GetProperty("substitution_data").GetProperty("discount").GetString().Should().Be("25");
+            obj.GetProperty("substitution_data").GetProperty("discount").GetString().ShouldBe("25");
         
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilma@flintstone.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma Flintstone");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("customer_type").GetString().Should().Be("Platinum");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("customer_type").GetString().ShouldBe("Platinum");
         
-            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().Should().Be("Fred Flintstone");
-            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().Should().Be("fred@flintstone.com");
+            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().ShouldBe("Fred Flintstone");
+            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().ShouldBe("fred@flintstone.com");
         
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("Big Christmas savings!");
-            obj.GetProperty("content").GetProperty("reply_to").GetString().Should().Be("Christmas Sales <sales@flintstone.com>");
-            obj.GetProperty("content").GetProperty("headers").GetProperty("X-Customer-Campaign-ID").GetString().Should().Be("christmas_campaign");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<p>Hi {{address.name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get a {{discount}}% discount\n</p><p>Hurry, this offer is only to {{user_type}}\n</p>");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("Big Christmas savings!");
+            obj.GetProperty("content").GetProperty("reply_to").GetString().ShouldBe("Christmas Sales <sales@flintstone.com>");
+            obj.GetProperty("content").GetProperty("headers").GetProperty("X-Customer-Campaign-ID").GetString().ShouldBe("christmas_campaign");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<p>Hi {{address.name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get a {{discount}}% discount\n</p><p>Hurry, this offer is only to {{user_type}}\n</p>");
         }
     
         [Fact]
@@ -235,11 +229,9 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results.TotalRejectedRecipients.Should().Be(0);
-            response.Results.TotalAcceptedRecipients.Should().Be(1);
-            response.Results.Id.Should().Be("11668787484950529");
+response!.Results.TotalRejectedRecipients.ShouldBe(0);
+            response.Results.TotalAcceptedRecipients.ShouldBe(1);
+            response.Results.Id.ShouldBe("11668787484950529");
         }
 
         [Fact]
@@ -286,17 +278,15 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("content").GetProperty("template_id").GetString().Should().Be("black_friday");
-            obj.GetProperty("content").GetProperty("use_draft_template").GetBoolean().Should().BeTrue();
+obj.GetProperty("content").GetProperty("template_id").GetString().ShouldBe("black_friday");
+            obj.GetProperty("content").GetProperty("use_draft_template").GetBoolean().ShouldBe(true);
 
-            obj.GetProperty("substitution_data").GetProperty("discount").GetString().Should().Be("25%");
+            obj.GetProperty("substitution_data").GetProperty("discount").GetString().ShouldBe("25%");
         
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilma@flintstone.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma Flintstone");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("first_name").GetString().Should().Be("Wilma");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("last_name").GetString().Should().Be("Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("first_name").GetString().ShouldBe("Wilma");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("last_name").GetString().ShouldBe("Flintstone");
         }
     
         [Fact]
@@ -327,16 +317,14 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Errors.First().Message.Should().Be("transmission created, but with validation errors");
-            response.Errors.First().Code.Should().Be("2000");
-            response.Results.RecipientToErrors.First().Message.Should().Be("required field is missing");
-            response.Results.RecipientToErrors.First().Description.Should().Be("address.email is required for each recipient");
-            response.Results.RecipientToErrors.First().Code.Should().Be("1400");
-            response.Results.TotalRejectedRecipients.Should().Be(1);
-            response.Results.TotalAcceptedRecipients.Should().Be(1);
-            response.Results.Id.Should().Be("11668787484950530");
+response!.Errors.First().Message.ShouldBe("transmission created, but with validation errors");
+            response.Errors.First().Code.ShouldBe("2000");
+            response.Results.RecipientToErrors.First().Message.ShouldBe("required field is missing");
+            response.Results.RecipientToErrors.First().Description.ShouldBe("address.email is required for each recipient");
+            response.Results.RecipientToErrors.First().Code.ShouldBe("1400");
+            response.Results.TotalRejectedRecipients.ShouldBe(1);
+            response.Results.TotalAcceptedRecipients.ShouldBe(1);
+            response.Results.Id.ShouldBe("11668787484950530");
         }
     
         [Fact]
@@ -356,11 +344,9 @@ namespace SparkPostFun.Tests.Serialization
                 """;
         
             var response = JsonSerializer.Deserialize<ErrorResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Errors.First().Message.Should().Be("Subresource not found");
-            response!.Errors.First().Description.Should().Be("template 'christmas_offer' does not exist");
-            response!.Errors.First().Code.Should().Be("1603");
+response!.Errors.First().Message.ShouldBe("Subresource not found");
+            response!.Errors.First().Description.ShouldBe("template 'christmas_offer' does not exist");
+            response!.Errors.First().Code.ShouldBe("1603");
         }
 
         [Fact]
@@ -398,14 +384,12 @@ namespace SparkPostFun.Tests.Serialization
             }        
             */
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("content").GetProperty("ab_test_id").GetString().Should().Be("password_reset");
+obj.GetProperty("content").GetProperty("ab_test_id").GetString().ShouldBe("password_reset");
 
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilma@flintstone.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma Flintstone");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("first_name").GetString().Should().Be("Wilma");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("last_name").GetString().Should().Be("Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("first_name").GetString().ShouldBe("Wilma");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("last_name").GetString().ShouldBe("Flintstone");
         }
     
         [Fact]
@@ -423,11 +407,9 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results.TotalRejectedRecipients.Should().Be(0);
-            response.Results.TotalAcceptedRecipients.Should().Be(1);
-            response.Results.Id.Should().Be("11668787493850529");
+response!.Results.TotalRejectedRecipients.ShouldBe(0);
+            response.Results.TotalAcceptedRecipients.ShouldBe(1);
+            response.Results.Id.ShouldBe("11668787493850529");
         }
     
         [Fact]
@@ -473,17 +455,15 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("description").GetString().Should().Be("Christmas Campaign Email");
+obj.GetProperty("description").GetString().ShouldBe("Christmas Campaign Email");
 
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("wilma@flintstone.com");
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().Should().Be("Wilma Flintstone");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("first_name").GetString().Should().Be("Wilma");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("customer_type").GetString().Should().Be("Platinum");
-            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("year").GetString().Should().Be("Freshman");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("first_name").GetString().ShouldBe("Wilma");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("customer_type").GetString().ShouldBe("Platinum");
+            obj.GetProperty("recipients")[0].GetProperty("substitution_data").GetProperty("year").GetString().ShouldBe("Freshman");
         
-            obj.GetProperty("content").GetProperty("email_rfc822").GetString().Should().Be("Content-Type: text/plain\r\nTo: \"{{address.name}}\" <{{address.email}}>\r\n\r\n Hi {{first_name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get huge discount\n Hurry, this offer is only to {{customer_type}}\n {{sender}}\r\n");
+            obj.GetProperty("content").GetProperty("email_rfc822").GetString().ShouldBe("Content-Type: text/plain\r\nTo: \"{{address.name}}\" <{{address.email}}>\r\n\r\n Hi {{first_name}} \nSave big this Christmas in your area {{place}}! \nClick http://www.mysite.com and get huge discount\n Hurry, this offer is only to {{customer_type}}\n {{sender}}\r\n");
         }
 
         [Fact]
@@ -501,11 +481,9 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results.TotalRejectedRecipients.Should().Be(0);
-            response.Results.TotalAcceptedRecipients.Should().Be(1);
-            response.Results.Id.Should().Be("11668787493850529");
+response!.Results.TotalRejectedRecipients.ShouldBe(0);
+            response.Results.TotalAcceptedRecipients.ShouldBe(1);
+            response.Results.Id.ShouldBe("11668787493850529");
         }
 
         [Fact]
@@ -538,15 +516,13 @@ namespace SparkPostFun.Tests.Serialization
             }        
             */
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("name").GetString().Should().Be("Fall Sale");
-            obj.GetProperty("campaign_id").GetString().Should().Be("fall");
+obj.GetProperty("name").GetString().ShouldBe("Fall Sale");
+            obj.GetProperty("campaign_id").GetString().ShouldBe("fall");
 
-            obj.GetProperty("options").GetProperty("start_time").GetDateTimeOffset().Should().Be(new DateTimeOffset(2018, 9, 11, 8, 0, 0, TimeSpan.FromHours(-4)));
+            obj.GetProperty("options").GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 9, 11, 8, 0, 0, TimeSpan.FromHours(-4)));
         
-            obj.GetProperty("recipients").GetProperty("list_id").GetString().Should().Be("all_subscribers");
-            obj.GetProperty("content").GetProperty("template_id").GetString().Should().Be("fall_deals");
+            obj.GetProperty("recipients").GetProperty("list_id").GetString().ShouldBe("all_subscribers");
+            obj.GetProperty("content").GetProperty("template_id").GetString().ShouldBe("fall_deals");
         }
     
         [Fact]
@@ -564,11 +540,9 @@ namespace SparkPostFun.Tests.Serialization
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            response!.Results.TotalRejectedRecipients.Should().Be(1000);
-            response.Results.TotalAcceptedRecipients.Should().Be(0);
-            response.Results.Id.Should().Be("11668787484950529");
+response!.Results.TotalRejectedRecipients.ShouldBe(1000);
+            response.Results.TotalAcceptedRecipients.ShouldBe(0);
+            response.Results.Id.ShouldBe("11668787484950529");
         }
 
         [Fact]
@@ -589,15 +563,13 @@ namespace SparkPostFun.Tests.Serialization
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("to@thisperson.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().Should().Be("cc@thatperson.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().Should().Be("to@thisperson.com");
-            obj.GetProperty("content").GetProperty("from").GetString().Should().Be("you@fromyou.com");
-            obj.GetProperty("content").GetProperty("headers").GetProperty("CC").GetString().Should().Be("cc@thatperson.com");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("To and CC");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("This mail was sent to to@thisperson.com while CCing cc@thatperson.com.");
+obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("cc@thatperson.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("content").GetProperty("from").GetString().ShouldBe("you@fromyou.com");
+            obj.GetProperty("content").GetProperty("headers").GetProperty("CC").GetString().ShouldBe("cc@thatperson.com");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("To and CC");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("This mail was sent to to@thisperson.com while CCing cc@thatperson.com.");
         }
     
         [Fact]
@@ -618,14 +590,12 @@ namespace SparkPostFun.Tests.Serialization
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("to@thisperson.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().Should().Be("bcc@thatperson.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().Should().Be("to@thisperson.com");
-            obj.GetProperty("content").GetProperty("from").GetString().Should().Be("you@fromyou.com");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("To and BCC");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("This mail was sent To to@thisperson.com while BCCing an unnamed recipient. Sneaky.");
+obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("bcc@thatperson.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("content").GetProperty("from").GetString().ShouldBe("you@fromyou.com");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("To and BCC");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("This mail was sent To to@thisperson.com while BCCing an unnamed recipient. Sneaky.");
         }
 
         [Fact]
@@ -647,20 +617,18 @@ namespace SparkPostFun.Tests.Serialization
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
         
-            using var scope = new AssertionScope();
-            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().Should().Be("to@thisperson.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("cc@thatperson.com");
+            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");
         
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().Should().Be("cc@thatperson.com");
-            obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().Should().Be("to@thisperson.com");
+            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("email").GetString().ShouldBe("bcc@thatperson.com");
+            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");
         
-            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("email").GetString().Should().Be("bcc@thatperson.com");
-            obj.GetProperty("recipients")[2].GetProperty("address").GetProperty("header_to").GetString().Should().Be("to@thisperson.com");
-        
-            obj.GetProperty("content").GetProperty("from").GetString().Should().Be("you@fromyou.com");
-            obj.GetProperty("content").GetProperty("headers").GetProperty("CC").GetString().Should().Be("cc@thatperson.com");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("To, CC and BCC");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("This mail was sent To to@thisperson.com while CCing cc@thatperson.com and BCCing an unnamed recipient. You know who you are.");
+            obj.GetProperty("content").GetProperty("from").GetString().ShouldBe("you@fromyou.com");
+            obj.GetProperty("content").GetProperty("headers").GetProperty("CC").GetString().ShouldBe("cc@thatperson.com");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("To, CC and BCC");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("This mail was sent To to@thisperson.com while CCing cc@thatperson.com and BCCing an unnamed recipient. You know who you are.");
         }
     }
 }

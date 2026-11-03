@@ -4,10 +4,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Analytics;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -20,9 +21,9 @@ public class EventsTest
         {
             PerPage = 1_000
         };
-        var result = await EventsExtensions.RetrieveFirstPage(filter)(env).IfFailThrow();
+        var result = await EventsExtensions.RetrieveFirstPage(filter).RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     [Theory, AccountAutoData]
@@ -32,34 +33,34 @@ public class EventsTest
         {
             Recipients = new List<string> { "recipient@example.com" }
         };
-        var result = await EventsExtensions.SearchMessageEvents(filter)(env).IfFailThrow();
+        var result = await EventsExtensions.SearchMessageEvents(filter).RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     [Theory(Skip = "error_typessubaccounts used but no specifications in the documentation"), AccountAutoData]
     public async Task SearchIngestEvents_returns_expected_result(SparkPostEnvironment env)
     {
         var filter = new SearchIngestEventsFilter();
-        var result = await EventsExtensions.SearchIngestEvents(filter)(env).IfFailThrow();
+        var result = await EventsExtensions.SearchIngestEvents(filter).RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     [Theory, AccountAutoData]
     public async Task EventsDocumentation_returns_expected_result(SparkPostEnvironment env)
     {
-        var result = await EventsExtensions.EventsDocumentation()(env).IfFailThrow();
+        var result = await EventsExtensions.EventsDocumentation().RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     [Theory, AccountAutoData]
     public async Task EventsSamples_returns_expected_result(SparkPostEnvironment env)
     {
-        var result = await EventsExtensions.EventsSamples("bounce")(env).IfFailThrow();
+        var result = await EventsExtensions.EventsSamples("bounce").RunUnsafeAsync(env);
         
-        result.Should().BeRight();
+        result.ShouldBeRight();
     }
 
     private class AccountAutoDataAttribute() : AutoDataAttribute(() => new Fixture().Customize(new Customization()));

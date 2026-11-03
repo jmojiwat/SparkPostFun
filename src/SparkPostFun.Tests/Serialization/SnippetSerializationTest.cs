@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using LanguageExt;
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
@@ -30,11 +30,9 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("header");
-            obj.GetProperty("name").GetString().Should().Be("Header snippet");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<b>Our cool header snippet for {{name}}</b>");
+obj.GetProperty("id").GetString().ShouldBe("header");
+            obj.GetProperty("name").GetString().ShouldBe("Header snippet");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Our cool header snippet for {{name}}</b>");
         }
 
         [Fact]
@@ -51,7 +49,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateSnippetResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("header");
+            response!.Results.Id.ShouldBe("header");
         }
 
         [Fact]
@@ -81,7 +79,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListSnippetsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Count.Should().Be(2);
+            response!.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -107,7 +105,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSnippetResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("ourfooter");
+            response!.Results.Id.ShouldBe("ourfooter");
         }
 
         [Fact]
@@ -135,11 +133,9 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<b>Our updated footer</b>");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("Our updated footer");
-            obj.GetProperty("content").GetProperty("amp_html").GetString().Should().Be("<b>Our updated footer</b>");
+obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Our updated footer</b>");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("Our updated footer");
+            obj.GetProperty("content").GetProperty("amp_html").GetString().ShouldBe("<b>Our updated footer</b>");
         }
 
         [Fact]
@@ -149,7 +145,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<Unit>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
-            response!.Should().Be(Prelude.unit);
+            response!.ShouldBe(Prelude.unit);
         }
     }
 }

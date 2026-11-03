@@ -10,584 +10,542 @@ namespace SparkPostFun.Analytics;
 
 public static class MetricsExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, AdvancedQueryJsonSchemaResponse>>> AdvancedQueryJsonSchema()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, AdvancedQueryJsonSchemaResponse>> AdvancedQueryJsonSchema()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/query-filters-schema"
-            select env.Client.Get<AdvancedQueryJsonSchemaResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, AdvancedQueryJsonSchemaResponse>>(
+            env => env.Client.Get<AdvancedQueryJsonSchemaResponse>(($"/api/{env.Version}/metrics/deliverability/query-filters-schema"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DiscoverabilityLinksResponse>>> DiscoverabilityLinks()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>> DiscoverabilityLinks()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics"
-            select env.Client.Get<DiscoverabilityLinksResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>>(
+            env => env.Client.Get<DiscoverabilityLinksResponse>(($"/api/{env.Version}/metrics"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DiscoverabilityLinksResponse>>> MetricsSummary(DateTime from, IList<Metric> metrics)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>> MetricsSummary(DateTime from, IList<Metric> metrics)
     {
         return MetricsSummary(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DiscoverabilityLinksResponse>>> MetricsSummary(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>> MetricsSummary(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability?{queryString}"
-            select env.Client.Get<DiscoverabilityLinksResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>>(
+            env => env.Client.Get<DiscoverabilityLinksResponse>(($"/api/{env.Version}/metrics/deliverability?{queryString}"))
+            );
     }
 
     // todo: complete implementation
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByRecipientDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByRecipientDomainResponse>>
         MetricsByRecipientDomain(DateTime from, IList<Metric> metrics)
     {
         return MetricsByRecipientDomain(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByRecipientDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByRecipientDomainResponse>>
         MetricsByRecipientDomain(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/domain?{queryString}"
-            select env.Client.Get<MetricsByRecipientDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByRecipientDomainResponse>>(
+            env => env.Client.Get<MetricsByRecipientDomainResponse>(($"/api/{env.Version}/metrics/deliverability/domain?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySendingIpResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingIpResponse>>
         MetricsBySendingIp(DateTime from, IList<Metric> metrics)
     {
         return MetricsBySendingIp(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySendingIpResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingIpResponse>>
         MetricsBySendingIp(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/sending-ip?{queryString}"
-            select env.Client.Get<MetricsBySendingIpResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingIpResponse>>(
+            env => env.Client.Get<MetricsBySendingIpResponse>(($"/api/{env.Version}/metrics/deliverability/sending-ip?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByIpPoolResponse>>> MetricsByIpPool(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByIpPoolResponse>> MetricsByIpPool(
         DateTime from, IList<Metric> metrics)
     {
         return MetricsByIpPool(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByIpPoolResponse>>> MetricsByIpPool(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByIpPoolResponse>> MetricsByIpPool(
         DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/ip-pool?{queryString}"
-            select env.Client.Get<MetricsByIpPoolResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByIpPoolResponse>>(
+            env => env.Client.Get<MetricsByIpPoolResponse>(($"/api/{env.Version}/metrics/deliverability/ip-pool?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySendingDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingDomainResponse>>
         MetricsBySendingDomain(DateTime from, IList<Metric> metrics)
     {
         return MetricsBySendingDomain(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySendingDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingDomainResponse>>
         MetricsBySendingDomain(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/sending-domain?{queryString}"
-            select env.Client.Get<MetricsBySendingDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingDomainResponse>>(
+            env => env.Client.Get<MetricsBySendingDomainResponse>(($"/api/{env.Version}/metrics/deliverability/sending-domain?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySubaccountResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubaccountResponse>>
         MetricsBySubaccount(DateTime from, IList<Metric> metrics)
     {
         return MetricsBySubaccount(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySubaccountResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubaccountResponse>>
         MetricsBySubaccount(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/subaccount?{queryString}"
-            select env.Client.Get<MetricsBySubaccountResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubaccountResponse>>(
+            env => env.Client.Get<MetricsBySubaccountResponse>(($"/api/{env.Version}/metrics/deliverability/subaccount?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByCampaignResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByCampaignResponse>>
         MetricsByCampaign(DateTime from, IList<Metric> metrics, string sample)
     {
         return MetricsByCampaign(from, metrics, sample, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByCampaignResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByCampaignResponse>>
         MetricsByCampaign(DateTime from, IList<Metric> metrics, string sample, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, sample, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/campaign?{queryString}"
-            select env.Client.Get<MetricsByCampaignResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByCampaignResponse>>(
+            env => env.Client.Get<MetricsByCampaignResponse>(($"/api/{env.Version}/metrics/deliverability/campaign?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByTemplateResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByTemplateResponse>>
         MetricsByTemplate(DateTime from, IList<Metric> metrics)
     {
         return MetricsByTemplate(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByTemplateResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByTemplateResponse>>
         MetricsByTemplate(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/template?{queryString}"
-            select env.Client.Get<MetricsByTemplateResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByTemplateResponse>>(
+            env => env.Client.Get<MetricsByTemplateResponse>(($"/api/{env.Version}/metrics/deliverability/template?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySubjectCampaignResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubjectCampaignResponse>>
         MetricsBySubjectCampaign(DateTime from, IList<Metric> metrics)
     {
         return MetricsBySubjectCampaign(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsBySubjectCampaignResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubjectCampaignResponse>>
         MetricsBySubjectCampaign(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/subject-campaign?{queryString}"
-            select env.Client.Get<MetricsBySubjectCampaignResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubjectCampaignResponse>>(
+            env => env.Client.Get<MetricsBySubjectCampaignResponse>(($"/api/{env.Version}/metrics/deliverability/subject-campaign?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByWatchedDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByWatchedDomainResponse>>
         MetricsByWatchedDomain(DateTime from, IList<Metric> metrics)
     {
         return MetricsByWatchedDomain(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByWatchedDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByWatchedDomainResponse>>
         MetricsByWatchedDomain(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/watched-domain?{queryString}"
-            select env.Client.Get<MetricsByWatchedDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByWatchedDomainResponse>>(
+            env => env.Client.Get<MetricsByWatchedDomainResponse>(($"/api/{env.Version}/metrics/deliverability/watched-domain?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByMailboxProviderResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderResponse>>
         MetricsByMailboxProvider(DateTime from, IList<Metric> metrics)
     {
         return MetricsByMailboxProvider(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByMailboxProviderResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderResponse>>
         MetricsByMailboxProvider(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/mailbox-provider?{queryString}"
-            select env.Client.Get<MetricsByMailboxProviderResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderResponse>>(
+            env => env.Client.Get<MetricsByMailboxProviderResponse>(($"/api/{env.Version}/metrics/deliverability/mailbox-provider?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByMailboxProviderRegionResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderRegionResponse>>
         MetricsByMailboxProviderRegion(DateTime from, IList<Metric> metrics)
     {
         return MetricsByMailboxProviderRegion(from, metrics, new AggregateMetricsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MetricsByMailboxProviderRegionResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderRegionResponse>>
         MetricsByMailboxProviderRegion(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/mailbox-provider-region?{queryString}"
-            select env.Client.Get<MetricsByMailboxProviderRegionResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderRegionResponse>>(
+            env => env.Client.Get<MetricsByMailboxProviderRegionResponse>(($"/api/{env.Version}/metrics/deliverability/mailbox-provider-region?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, TimeSeriesMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, TimeSeriesMetricsResponse>>
         TimeSeriesMetrics(DateTime from, IList<Metric> metrics)
     {
         return TimeSeriesMetrics(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, TimeSeriesMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, TimeSeriesMetricsResponse>>
         TimeSeriesMetrics(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/time-series?{queryString}"
-            select env.Client.Get<TimeSeriesMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, TimeSeriesMetricsResponse>>(
+            env => env.Client.Get<TimeSeriesMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/time-series?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BounceReasonMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsResponse>>
         BounceReasonMetrics(DateTime from, IList<Metric> metrics)
     {
         return BounceReasonMetrics(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BounceReasonMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsResponse>>
         BounceReasonMetrics(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/bounce-reason?{queryString}"
-            select env.Client.Get<BounceReasonMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsResponse>>(
+            env => env.Client.Get<BounceReasonMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/bounce-reason?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BounceReasonMetricsByDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsByDomainResponse>>
         BounceReasonMetricsByDomain(DateTime from, IList<Metric> metrics)
     {
         return BounceReasonMetricsByDomain(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BounceReasonMetricsByDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsByDomainResponse>>
         BounceReasonMetricsByDomain(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/bounce-reason/domain?{queryString}"
-            select env.Client.Get<BounceReasonMetricsByDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsByDomainResponse>>(
+            env => env.Client.Get<BounceReasonMetricsByDomainResponse>(($"/api/{env.Version}/metrics/deliverability/bounce-reason/domain?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BounceClassificationMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BounceClassificationMetricsResponse>>
         BounceClasificationMetrics(DateTime from, IList<Metric> metrics)
     {
         return BounceClasificationMetrics(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BounceClassificationMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BounceClassificationMetricsResponse>>
         BounceClasificationMetrics(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/bounce-classification?{queryString}"
-            select env.Client.Get<BounceClassificationMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BounceClassificationMetricsResponse>>(
+            env => env.Client.Get<BounceClassificationMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/bounce-classification?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RejectionReasonMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsResponse>>
         RejectionReasonMetrics(DateTime from, IList<Metric> metrics)
     {
         return RejectionReasonMetrics(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RejectionReasonMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsResponse>>
         RejectionReasonMetrics(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/rejection-reason?{queryString}"
-            select env.Client.Get<RejectionReasonMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsResponse>>(
+            env => env.Client.Get<RejectionReasonMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/rejection-reason?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RejectionReasonMetricsByDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsByDomainResponse>>
         RejectionReasonMetricsByDomain(DateTime from, IList<Metric> metrics)
     {
         return RejectionReasonMetricsByDomain(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RejectionReasonMetricsByDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsByDomainResponse>>
         RejectionReasonMetricsByDomain(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/rejection-reason/domain?{queryString}"
-            select env.Client.Get<RejectionReasonMetricsByDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsByDomainResponse>>(
+            env => env.Client.Get<RejectionReasonMetricsByDomainResponse>(($"/api/{env.Version}/metrics/deliverability/rejection-reason/domain?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DelayReasonMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsResponse>>
         DelayReasonMetrics(DateTime from, IList<Metric> metrics)
     {
         return DelayReasonMetrics(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DelayReasonMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsResponse>>
         DelayReasonMetrics(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/delay-reason?{queryString}"
-            select env.Client.Get<DelayReasonMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsResponse>>(
+            env => env.Client.Get<DelayReasonMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/delay-reason?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DelayReasonMetricsByDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsByDomainResponse>>
         DelayReasonMetricsByDomain(DateTime from, IList<Metric> metrics)
     {
         return DelayReasonMetricsByDomain(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DelayReasonMetricsByDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsByDomainResponse>>
         DelayReasonMetricsByDomain(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/delay-reason/domain?{queryString}"
-            select env.Client.Get<DelayReasonMetricsByDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsByDomainResponse>>(
+            env => env.Client.Get<DelayReasonMetricsByDomainResponse>(($"/api/{env.Version}/metrics/deliverability/delay-reason/domain?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, EngagementDetailsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, EngagementDetailsResponse>>
         EngagementDetails(DateTime from, IList<Metric> metrics)
     {
         return EngagementDetails(from, metrics, new EngagementDetailsFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, EngagementDetailsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, EngagementDetailsResponse>>
         EngagementDetails(DateTime from, IList<Metric> metrics, EngagementDetailsFilter filter)
     {
         var queryString = ToQueryString(from, metrics, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/link-name?{queryString}"
-            select env.Client.Get<EngagementDetailsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EngagementDetailsResponse>>(
+            env => env.Client.Get<EngagementDetailsResponse>(($"/api/{env.Version}/metrics/deliverability/link-name?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DeliveriesByAttemptResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DeliveriesByAttemptResponse>>
         DeliveriesByAttempt(DateTime from)
     {
         return DeliveriesByAttempt(from, new DeliveriesByAttemptFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DeliveriesByAttemptResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DeliveriesByAttemptResponse>>
         DeliveriesByAttempt(DateTime from, DeliveriesByAttemptFilter filter)
     {
         var queryString = ToQueryString(from, filter);
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/deliverability/attempt?{queryString}"
-            select env.Client.Get<DeliveriesByAttemptResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DeliveriesByAttemptResponse>>(
+            env => env.Client.Get<DeliveriesByAttemptResponse>(($"/api/{env.Version}/metrics/deliverability/attempt?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, IpPoolsMetricsResponse>>> IpPoolsMetrics()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>> IpPoolsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/ip-pools"
-            select env.Client.Get<IpPoolsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>>(
+            env => env.Client.Get<IpPoolsMetricsResponse>(($"/api/{env.Version}/metrics/ip-pools"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, IpPoolsMetricsResponse>>> IpPoolsMetrics(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>> IpPoolsMetrics(
         MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/ip-pools?{queryString}"
-            select env.Client.Get<IpPoolsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>>(
+            env => env.Client.Get<IpPoolsMetricsResponse>(($"/api/{env.Version}/metrics/ip-pools?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SendingIpsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SendingIpsMetricsResponse>>
         SendingIpsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/sending-ips"
-            select env.Client.Get<SendingIpsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingIpsMetricsResponse>>(
+            env => env.Client.Get<SendingIpsMetricsResponse>(($"/api/{env.Version}/metrics/sending-ips"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SendingIpsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SendingIpsMetricsResponse>>
         SendingIpsMetrics(MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/sending-ips?{queryString}"
-            select env.Client.Get<SendingIpsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingIpsMetricsResponse>>(
+            env => env.Client.Get<SendingIpsMetricsResponse>(($"/api/{env.Version}/metrics/sending-ips?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>
         MailboxProviderRegionsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/mailbox-provider-regions"
-            select env.Client.Get<MailboxProviderRegionsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>(
+            env => env.Client.Get<MailboxProviderRegionsMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-provider-regions"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>
         MailboxProviderRegionsMetrics(MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/mailbox-provider-regions?{queryString}"
-            select env.Client.Get<MailboxProviderRegionsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>(
+            env => env.Client.Get<MailboxProviderRegionsMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-provider-regions?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MailboxProvidersMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MailboxProvidersMetricsResponse>>
         MailboxProvidersMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/mailbox-providers"
-            select env.Client.Get<MailboxProvidersMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProvidersMetricsResponse>>(
+            env => env.Client.Get<MailboxProvidersMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-providers"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, MailboxProvidersMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MailboxProvidersMetricsResponse>>
         MailboxProvidersMetrics(MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/mailbox-providers?{queryString}"
-            select env.Client.Get<MailboxProvidersMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProvidersMetricsResponse>>(
+            env => env.Client.Get<MailboxProvidersMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-providers?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CampaignsMetricsResponse>>> CampaignsMetrics()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>> CampaignsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/campaigns"
-            select env.Client.Get<CampaignsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>>(
+            env => env.Client.Get<CampaignsMetricsResponse>(($"/api/{env.Version}/metrics/campaigns"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CampaignsMetricsResponse>>> CampaignsMetrics(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>> CampaignsMetrics(
         MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/campaigns?{queryString}"
-            select env.Client.Get<CampaignsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>>(
+            env => env.Client.Get<CampaignsMetricsResponse>(($"/api/{env.Version}/metrics/campaigns?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, TemplatesMetricsResponse>>> TemplatesMetrics()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>> TemplatesMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/templates"
-            select env.Client.Get<TemplatesMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>>(
+            env => env.Client.Get<TemplatesMetricsResponse>(($"/api/{env.Version}/metrics/templates"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, TemplatesMetricsResponse>>> TemplatesMetrics(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>> TemplatesMetrics(
         MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/templates?{queryString}"
-            select env.Client.Get<TemplatesMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>>(
+            env => env.Client.Get<TemplatesMetricsResponse>(($"/api/{env.Version}/metrics/templates?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DomainsMetricsResponse>>> DomainsMetrics()
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>> DomainsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/domains"
-            select env.Client.Get<DomainsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>>(
+            env => env.Client.Get<DomainsMetricsResponse>(($"/api/{env.Version}/metrics/domains"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, DomainsMetricsResponse>>> DomainsMetrics(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>> DomainsMetrics(
         MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/domains?{queryString}"
-            select env.Client.Get<DomainsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>>(
+            env => env.Client.Get<DomainsMetricsResponse>(($"/api/{env.Version}/metrics/domains?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SubjectCampaignsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SubjectCampaignsMetricsResponse>>
         SubjectCampaignsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/subject-campaigns"
-            select env.Client.Get<SubjectCampaignsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SubjectCampaignsMetricsResponse>>(
+            env => env.Client.Get<SubjectCampaignsMetricsResponse>(($"/api/{env.Version}/metrics/subject-campaigns"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SubjectCampaignsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SubjectCampaignsMetricsResponse>>
         SubjectCampaignsMetrics(MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/subject-campaigns?{queryString}"
-            select env.Client.Get<SubjectCampaignsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SubjectCampaignsMetricsResponse>>(
+            env => env.Client.Get<SubjectCampaignsMetricsResponse>(($"/api/{env.Version}/metrics/subject-campaigns?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SendingDomainsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SendingDomainsMetricsResponse>>
         SendingDomainsMetrics()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/sending-domains"
-            select env.Client.Get<SendingDomainsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingDomainsMetricsResponse>>(
+            env => env.Client.Get<SendingDomainsMetricsResponse>(($"/api/{env.Version}/metrics/sending-domains"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SendingDomainsMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SendingDomainsMetricsResponse>>
         SendingDomainsMetrics(MetricsFilter filter)
     {
         var queryString = ToQueryString(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/sending-domains?{queryString}"
-            select env.Client.Get<SendingDomainsMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingDomainsMetricsResponse>>(
+            env => env.Client.Get<SendingDomainsMetricsResponse>(($"/api/{env.Version}/metrics/sending-domains?{queryString}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, InboxRateMetricsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, InboxRateMetricsResponse>>
         InboxRateMetrics(DateTime from)
     {
         return InboxRateMetrics(from, new InboxRateFilter());
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, InboxRateMetricsResponse>>> InboxRateMetrics(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, InboxRateMetricsResponse>> InboxRateMetrics(
         DateTime from, InboxRateFilter filter)
     {
         var queryString = ToQueryString(from, filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/metrics/benchmarks/inbox-rate?{queryString}"
-            select env.Client.Get<InboxRateMetricsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, InboxRateMetricsResponse>>(
+            env => env.Client.Get<InboxRateMetricsResponse>(($"/api/{env.Version}/metrics/benchmarks/inbox-rate?{queryString}"))
+            );
     }
 
     private static string ToQueryString(DateTime from, InboxRateFilter filter)

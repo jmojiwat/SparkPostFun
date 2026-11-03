@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Accounts;
 using SparkPostFun.Infrastructure;
 using Xunit;
@@ -35,11 +35,9 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("recipients")[0].GetString().Should().Be("email@example.com");
-            obj.GetProperty("recipients")[1].GetString().Should().Be("email2@example.com");
-            obj.GetProperty("include_subaccounts").GetBoolean().Should().BeFalse();
+obj.GetProperty("recipients")[0].GetString().ShouldBe("email@example.com");
+            obj.GetProperty("recipients")[1].GetString().ShouldBe("email2@example.com");
+            obj.GetProperty("include_subaccounts").GetBoolean().ShouldBe(false);
         }
 
         [Fact]
@@ -56,7 +54,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<DataPrivacyResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Message.Should().Be("Request saved.");
+            response!.Results.Message.ShouldBe("Request saved.");
         }
     }
 }

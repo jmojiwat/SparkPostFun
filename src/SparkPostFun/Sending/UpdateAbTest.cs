@@ -11,8 +11,8 @@ namespace SparkPostFun.Sending
         public Metric? Metric { get; init; }
         public AudienceSelection? AudienceSelection { get; init; }
         public TestMode? TestMode { get; init; }
-        public DateTime? StartTime { get; init; }
-        public DateTime? EndTime { get; init; }
+        public DateTimeOffset? StartTime { get; init; }
+        public DateTimeOffset? EndTime { get; init; }
         public int? TotalSampleSize { get; init; }
         public float? ConfidenceLevel { get; init; }
         public int? EngagementTimeout { get; init; }

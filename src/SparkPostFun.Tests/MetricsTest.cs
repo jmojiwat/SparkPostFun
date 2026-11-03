@@ -5,10 +5,11 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Analytics;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests
 {
@@ -17,17 +18,17 @@ namespace SparkPostFun.Tests
         [Theory, MetricsAutoData]
         public async Task AdvancedQueryJsonSchema_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.AdvancedQueryJsonSchema()(env).IfFailThrow();
+            var response = await MetricsExtensions.AdvancedQueryJsonSchema().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
     
         [Theory(Skip = "Available to Enterprise customers only"), MetricsAutoData]
         public async Task DiscoverabilityLinks_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.DiscoverabilityLinks()(env).IfFailThrow();
+            var response = await MetricsExtensions.DiscoverabilityLinks().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
     
         [Theory, MetricsAutoData]
@@ -36,89 +37,89 @@ namespace SparkPostFun.Tests
             var today = DateTime.Today;
             var metrics = new List<Metric> { Metric.CountAccepted };
 
-            var response = await MetricsExtensions.MetricsSummary(today, metrics)(env).IfFailThrow();
+            var response = await MetricsExtensions.MetricsSummary(today, metrics).RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task IpPoolsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.IpPoolsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.IpPoolsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task SendingIpsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.SendingIpsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.SendingIpsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task MailboxProviderRegionsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.MailboxProviderRegionsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.MailboxProviderRegionsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task MailboxProvidersMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.MailboxProvidersMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.MailboxProvidersMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
     
         [Theory, MetricsAutoData]
         public async Task CampaignsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.CampaignsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.CampaignsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task TemplatesMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.TemplatesMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.TemplatesMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
     
         [Theory, MetricsAutoData]
         public async Task DomainsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.DomainsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.DomainsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
     
         [Theory, MetricsAutoData]
         public async Task SubjectCampaignsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.SubjectCampaignsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.SubjectCampaignsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task SendingDomainsMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.SendingDomainsMetrics()(env).IfFailThrow();
+            var response = await MetricsExtensions.SendingDomainsMetrics().RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         [Theory, MetricsAutoData]
         public async Task InboxRateMetrics_returns_expected_result(SparkPostEnvironment env)
         {
-            var response = await MetricsExtensions.InboxRateMetrics(DateTime.Now)(env).IfFailThrow();
+            var response = await MetricsExtensions.InboxRateMetrics(DateTime.Now).RunUnsafeAsync(env);
 
-            response.Should().BeRight();
+            response.ShouldBeRight();
         }
 
         private class MetricsAutoDataAttribute() : AutoDataAttribute(() => new Fixture().Customize(new Customization()));

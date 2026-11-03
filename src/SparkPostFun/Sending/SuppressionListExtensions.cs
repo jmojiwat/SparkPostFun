@@ -1,147 +1,124 @@
 ﻿using System.Collections.Specialized;
-using System.Threading.Tasks;
 using LanguageExt;
 using static SparkPostFun.ClientExtensions;
-using static LanguageExt.Prelude;
 using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 
 namespace SparkPostFun.Sending;
 
 public static class SuppressionListExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, BulkCreateOrUpdateSuppressionsResponse>>> BulkCreateOrUpdateSuppressions(BulkCreateOrUpdateSuppressions request)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, BulkCreateOrUpdateSuppressionsResponse>> BulkCreateOrUpdateSuppressions(BulkCreateOrUpdateSuppressions request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<BulkCreateOrUpdateSuppressionsResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BulkCreateOrUpdateSuppressionsResponse>>(
+            env => env.Client.Put($"/api/{env.Version}/suppression-list", request)
+                .MapAsync(ToResponse<BulkCreateOrUpdateSuppressionsResponse>)
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, CreateOrUpdateSuppressionResponse>>> CreateOrUpdateSuppression(string recipient,
-            CreateOrUpdateSuppressionRecipient request)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateOrUpdateSuppressionResponse>> CreateOrUpdateSuppression(string recipient,
+        CreateOrUpdateSuppression request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}"
-            select env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<CreateOrUpdateSuppressionResponse>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateOrUpdateSuppressionResponse>>(
+            env => env.Client.Put(RecipientPath(env, recipient), request)
+                .MapAsync(ToResponse<CreateOrUpdateSuppressionResponse>)
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> DeleteSuppression(string recipient)
+    /// <summary>
+    /// Kept for compatibility. The recipient in the body is redundant; prefer the <see cref="CreateOrUpdateSuppression(string, CreateOrUpdateSuppression)"/> overload.
+    /// </summary>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateOrUpdateSuppressionResponse>> CreateOrUpdateSuppression(string recipient,
+        CreateOrUpdateSuppressionRecipient request) =>
+        CreateOrUpdateSuppression(recipient, new CreateOrUpdateSuppression(request.Type) { Description = request.Description });
+
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteSuppression(string recipient)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}"
-            select env.Client.Delete(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Delete(RecipientPath(env, recipient))
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> DeleteSuppression(string recipient,
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteSuppression(string recipient,
         DeleteSuppression request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}"
-            select env.Client.Delete(requestUrl, request);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Delete(RecipientPath(env, recipient), request)
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSuppressionResponse>>> RetrieveSuppression(string recipient)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient) =>
+        RetrieveSuppression(recipient, new RetrieveSuppressionFilter());
+
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient,
+        RetrieveSuppressionFilter filter)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}"
-            select env.Client.Get<RetrieveSuppressionResponse>(requestUrl);
+        var collection = ToQueryCollection(filter);
+
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>>(
+            env => env.Client.Get<RetrieveSuppressionResponse>(WithQueryString(RecipientPath(env, recipient), collection))
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSuppressionResponse>>> RetrieveSuppression(string recipient,
-            RetrieveSuppressionFilter filter)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient, int subaccountId) =>
+        RetrieveSuppression(recipient, new RetrieveSuppressionFilter(), subaccountId);
+
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient,
+        RetrieveSuppressionFilter filter, int subaccountId)
     {
-        var queryString = ToQueryString(filter);
+        var collection = ToQueryCollection(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}?{queryString}"
-            select env.Client.Get<RetrieveSuppressionResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>>(
+            env => env.Client.GetWithSubaccount<RetrieveSuppressionResponse>(WithQueryString(RecipientPath(env, recipient), collection), subaccountId)
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSuppressionResponse>>> RetrieveSuppression(string recipient, int subaccountId)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionSummaryResponse>> RetrieveSuppressionSummary()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}"
-            select env.Client.GetWithSubaccount<RetrieveSuppressionResponse>(requestUrl, subaccountId);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionSummaryResponse>>(
+            env => env.Client.Get<RetrieveSuppressionSummaryResponse>($"/api/{env.Version}/suppression-list/summary")
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSuppressionResponse>>> RetrieveSuppression(string recipient,
-            RetrieveSuppressionFilter filter, int subaccountId)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchSuppressionsResponse>> SearchSuppressions(SearchSuppressionsFilter filter)
     {
-        var queryString = ToQueryString(filter);
+        var collection = ToQueryCollection(filter);
 
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/{recipient}?{queryString}"
-            select env.Client.GetWithSubaccount<RetrieveSuppressionResponse>(requestUrl, subaccountId);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchSuppressionsResponse>>(
+            env => env.Client.Get<SearchSuppressionsResponse>(WithQueryString($"/api/{env.Version}/suppression-list", collection))
+        );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveSuppressionSummaryResponse>>> RetrieveSuppressionSummary()
-    {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list/summary"
-            select env.Client.Get<RetrieveSuppressionSummaryResponse>(requestUrl);
-    }
+    private static string RecipientPath(SparkPostEnvironment env, string recipient) =>
+        $"/api/{env.Version}/suppression-list/{EscapePath(recipient)}";
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, SearchSuppressionsResponse>>> SearchSuppressions(SearchSuppressionsFilter filter)
-    {
-        var queryString = ToQueryString(filter);
-
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/suppression-list?{queryString}"
-            select env.Client.Get<SearchSuppressionsResponse>(requestUrl);
-    }
-
-    // ReSharper disable once CognitiveComplexity
-    private static string ToQueryString(SearchSuppressionsFilter filter)
+    internal static NameValueCollection ToQueryCollection(SearchSuppressionsFilter filter)
     {
         var collection = new NameValueCollection();
 
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("from", filter.From, collection);
+        AddIfNotNull("domain", filter.Domain, collection);
+        AddIfNotEmpty("sources", filter.Sources, collection);
+        AddIfNotEmpty("types", filter.Types, collection);
+        AddIfNotNull("description", filter.Description, collection);
+        AddIfNotNull("description_strict", filter.DescriptionStrict, collection);
+        AddIfNotNull("cursor", filter.Cursor, collection);
+        AddIfNotNull("per_page", filter.PerPage, collection);
+        AddIfNotNull("page", filter.Page, collection);
+        AddIfNotNull("sort", filter.Sort, collection);
 
-        if (filter.From != null) collection.Add("from", filter.To?.ToString("s"));
-
-        if (filter.Domain != null) collection.Add("domain", filter.Domain);
-
-        if (filter.Sources != null) collection.Add("sources", string.Concat(',', filter.Sources));
-
-        if (filter.Types != null) collection.Add("types", string.Concat(',', filter.Types));
-
-        if (filter.Description != null) collection.Add("description", filter.Description);
-
-        if (filter.DescriptionStrict != null) collection.Add("description_strict", filter.DescriptionStrict.ToString());
-
-        if (filter.Cursor != null) collection.Add("cursor", filter.Cursor);
-
-        if (filter.PerPage != null) collection.Add("per_page", filter.PerPage.ToString());
-
-        if (filter.Page != null) collection.Add("page", filter.Page.ToString());
-
-        if (filter.Sort != null) collection.Add("sort", filter.Sort.ToString());
-
-        return NameValueCollectionToQueryString(collection);
+        return collection;
     }
 
-    private static string ToQueryString(RetrieveSuppressionFilter filter)
+    internal static NameValueCollection ToQueryCollection(RetrieveSuppressionFilter filter)
     {
         var collection = new NameValueCollection();
-        if (filter.Types != null) collection.Add("types", string.Concat(',', filter.Types));
 
-        if (filter.Cursor != null) collection.Add("cursor", filter.Cursor);
+        AddIfNotEmpty("types", filter.Types, collection);
+        AddIfNotNull("cursor", filter.Cursor, collection);
+        AddIfNotNull("per_page", filter.PerPage, collection);
+        AddIfNotNull("page", filter.Page, collection);
 
-        if (filter.PerPage != null) collection.Add("per_page", filter.PerPage.ToString());
-
-        if (filter.Page != null) collection.Add("page", filter.Page.ToString());
-
-        return NameValueCollectionToQueryString(collection);
+        return collection;
     }
 }

@@ -1,5 +1,5 @@
 ﻿using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -27,7 +27,7 @@ public class RecipientValidationSerializationTest
 
         var response = JsonSerializer.Deserialize<EmailAddressValidationResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-        response.Results.Result.Should().Be(RecipientValidationResult.Valid);
+        response.Results.Result.ShouldBe(RecipientValidationResult.Valid);
     }
 }
 

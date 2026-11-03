@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -31,11 +31,11 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<TemplateErrorResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Errors[0].Part.Should().Be("text");
-            response.Errors[0].Description.Should().Be("Error while compiling part text: line 4: syntax error near 'age'");
-            response.Errors[0].Line.Should().Be(4);
-            response.Errors[0].Code.Should().Be("3000");
-            response.Errors[0].Message.Should().Be("substitution language syntax error in template content");
+            response!.Errors[0].Part.ShouldBe("text");
+            response.Errors[0].Description.ShouldBe("Error while compiling part text: line 4: syntax error near 'age'");
+            response.Errors[0].Line.ShouldBe(4);
+            response.Errors[0].Code.ShouldBe("3000");
+            response.Errors[0].Message.ShouldBe("substitution language syntax error in template content");
         }
 
         [Fact]
@@ -95,22 +95,20 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("summer_sale");
-            obj.GetProperty("name").GetString().Should().Be("Summer Sale!");
-            obj.GetProperty("published").GetBoolean().Should().BeTrue();
-            obj.GetProperty("description").GetString().Should().Be("Template for a Summer Sale!");
-            obj.GetProperty("shared_with_subaccounts").GetBoolean().Should().BeFalse();
-            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().Should().BeFalse();
-            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().Should().BeTrue();
-            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().Should().Be("marketing@bounces.company.example");
-            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().Should().Be("Example Company Marketing");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("Summer deals for {{name}}");
-            obj.GetProperty("content").GetProperty("reply_to").GetString().Should().Be("Summer deals <summer_deals@company.example>");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("Check out these deals {{name}}!");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<b>Check out these deals {{name}}!</b>");
-            obj.GetProperty("content").GetProperty("headers").GetProperty("X-Example-Header").GetString().Should().Be("Summer2014");
+obj.GetProperty("id").GetString().ShouldBe("summer_sale");
+            obj.GetProperty("name").GetString().ShouldBe("Summer Sale!");
+            obj.GetProperty("published").GetBoolean().ShouldBe(true);
+            obj.GetProperty("description").GetString().ShouldBe("Template for a Summer Sale!");
+            obj.GetProperty("shared_with_subaccounts").GetBoolean().ShouldBe(false);
+            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(false);
+            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(true);
+            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().ShouldBe("marketing@bounces.company.example");
+            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().ShouldBe("Example Company Marketing");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("Summer deals for {{name}}");
+            obj.GetProperty("content").GetProperty("reply_to").GetString().ShouldBe("Summer deals <summer_deals@company.example>");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("Check out these deals {{name}}!");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Check out these deals {{name}}!</b>");
+            obj.GetProperty("content").GetProperty("headers").GetProperty("X-Example-Header").GetString().ShouldBe("Summer2014");
         }
 
         [Fact]
@@ -127,7 +125,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateTemplateResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("summer_sale");
+            response!.Results.Id.ShouldBe("summer_sale");
         }
 
         [Fact]
@@ -154,11 +152,9 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("substitution_data").GetProperty("name").GetString().Should().Be("Natalie");
-            obj.GetProperty("substitution_data").GetProperty("age").GetInt32().Should().Be(35);
-            obj.GetProperty("substitution_data").GetProperty("member").GetBoolean().Should().BeTrue();
+obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("Natalie");
+            obj.GetProperty("substitution_data").GetProperty("age").GetInt32().ShouldBe(35);
+            obj.GetProperty("substitution_data").GetProperty("member").GetBoolean().ShouldBe(true);
         }
 
         [Fact]
@@ -186,15 +182,15 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<PreviewTemplateResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var sender = TemplateExtensions.ParseTemplateContentFrom(response!.Results);
-            sender.Email.Should().Be("marketing@bounces.company.example");
-            sender.Name.Should().Be("Example Company Marketing");
+            sender.Email.ShouldBe("marketing@bounces.company.example");
+            sender.Name.ShouldBe("Example Company Marketing");
         
-            response.Results.Subject.Should().Be("Summer deals for Natalie");
-            response.Results.ReplyTo.Should().Be("Summer deals <summer_deals@company.example>");
-            response.Results.Text.Should().Be("Check out these deals Natalie!");
-            response.Results.Html.Should().Be("<b>Check out these deals Natalie!</b>");
-            response.Results.Headers.Should().ContainKey("X-Example-Header");
-            response.Results.Headers["X-Example-Header"].Should().Be("Summer2018");
+            response.Results.Subject.ShouldBe("Summer deals for Natalie");
+            response.Results.ReplyTo.ShouldBe("Summer deals <summer_deals@company.example>");
+            response.Results.Text.ShouldBe("Check out these deals Natalie!");
+            response.Results.Html.ShouldBe("<b>Check out these deals Natalie!</b>");
+            response.Results.Headers.ShouldContainKey("X-Example-Header");
+            response.Results.Headers["X-Example-Header"].ShouldBe("Summer2018");
         }
 
         [Fact]
@@ -211,7 +207,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            obj.GetProperty("published").GetBoolean().Should().BeTrue();
+            obj.GetProperty("published").GetBoolean().ShouldBe(true);
         }
 
         [Fact]
@@ -254,29 +250,29 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveTemplateResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("summer_sale");
-            response.Results.Name.Should().Be("Summer Sale!");
-            response.Results.Description.Should().Be("");
-            response.Results.HasDraft.Should().BeTrue();
-            response.Results.HasPublished.Should().BeTrue();
-            response.Results.Published.Should().BeFalse();
-            response.Results.SharedWithSubaccounts.Should().BeFalse();
-            response.Results.LastUpdateTime.Should().Be(new DateTimeOffset(2014, 5, 22, 15, 12, 59, TimeSpan.Zero));
-            response.Results.LastUse.Should().Be(new DateTimeOffset(2014, 6, 2, 8, 15, 30, TimeSpan.Zero));
+            response!.Results.Id.ShouldBe("summer_sale");
+            response.Results.Name.ShouldBe("Summer Sale!");
+            response.Results.Description.ShouldBe("");
+            response.Results.HasDraft.ShouldBe(true);
+            response.Results.HasPublished.ShouldBe(true);
+            response.Results.Published.ShouldBe(false);
+            response.Results.SharedWithSubaccounts.ShouldBe(false);
+            response.Results.LastUpdateTime.ShouldBe(new DateTimeOffset(2014, 5, 22, 15, 12, 59, TimeSpan.Zero));
+            response.Results.LastUse.ShouldBe(new DateTimeOffset(2014, 6, 2, 8, 15, 30, TimeSpan.Zero));
 
-            response.Results.Options.OpenTracking.Should().BeFalse();
-            response.Results.Options.ClickTracking.Should().BeTrue();
-            response.Results.Options.Transactional.Should().BeFalse();
+            response.Results.Options.OpenTracking.ShouldBe(false);
+            response.Results.Options.ClickTracking.ShouldBe(true);
+            response.Results.Options.Transactional.ShouldBe(false);
 
             var sender = TemplateExtensions.ParseTemplateContentFrom(response.Results.Content);
-            sender.Email.Should().Be("marketing@bounces.company.example");
-            sender.Name.Should().Be("Example Company Marketing");
-            response.Results.Content.Subject.Should().Be("Summer deals for {{name}}");
-            response.Results.Content.ReplyTo.Should().Be("Summer deals <summer_deals@company.example>");
-            response.Results.Content.Text.Should().Be("Check out these deals {{name}}!");
-            response.Results.Content.Html.Should().Be("<b>Check out these deals {{name}}!</b>");
-            response.Results.Content.Headers.Should().ContainKey("X-Example-Header");
-            response.Results.Content.Headers["X-Example-Header"].Should().Be("Summer2014");
+            sender.Email.ShouldBe("marketing@bounces.company.example");
+            sender.Name.ShouldBe("Example Company Marketing");
+            response.Results.Content.Subject.ShouldBe("Summer deals for {{name}}");
+            response.Results.Content.ReplyTo.ShouldBe("Summer deals <summer_deals@company.example>");
+            response.Results.Content.Text.ShouldBe("Check out these deals {{name}}!");
+            response.Results.Content.Html.ShouldBe("<b>Check out these deals {{name}}!</b>");
+            response.Results.Content.Headers.ShouldContainKey("X-Example-Header");
+            response.Results.Content.Headers["X-Example-Header"].ShouldBe("Summer2014");
         }
 
         [Fact]
@@ -313,24 +309,24 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListTemplatesResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results[0].Id.Should().Be("summer_sale");
-            response.Results[0].Name.Should().Be("Summer Sale!");
-            response.Results[0].Published.Should().BeFalse();
-            response.Results[0].Description.Should().Be("");
-            response.Results[0].HasDraft.Should().BeTrue();
-            response.Results[0].HasPublished.Should().BeTrue();
-            response.Results[0].LastUpdateTime.Should().Be(new DateTimeOffset(2017, 8, 11, 12, 12, 12, TimeSpan.Zero));
-            response.Results[0].SharedWithSubaccount.Should().BeTrue();
+            response!.Results[0].Id.ShouldBe("summer_sale");
+            response.Results[0].Name.ShouldBe("Summer Sale!");
+            response.Results[0].Published.ShouldBe(false);
+            response.Results[0].Description.ShouldBe("");
+            response.Results[0].HasDraft.ShouldBe(true);
+            response.Results[0].HasPublished.ShouldBe(true);
+            response.Results[0].LastUpdateTime.ShouldBe(new DateTimeOffset(2017, 8, 11, 12, 12, 12, TimeSpan.Zero));
+            response.Results[0].SharedWithSubaccounts.ShouldBe(true);
 
-            response.Results[1].Id.Should().Be("daily");
-            response.Results[1].Name.Should().Be("daily");
-            response.Results[1].Published.Should().BeFalse();
-            response.Results[1].Description.Should().Be("Daily roundup email.");
-            response.Results[1].HasDraft.Should().BeTrue();
-            response.Results[1].HasPublished.Should().BeTrue();
-            response.Results[1].LastUse.Should().Be(new DateTimeOffset(2018, 5, 8, 14, 49, 3, TimeSpan.Zero));
-            response.Results[1].LastUpdateTime.Should().Be(new DateTimeOffset(2018, 2, 10, 14, 15, 16, TimeSpan.Zero));
-            response.Results[1].SharedWithSubaccount.Should().BeTrue();
+            response.Results[1].Id.ShouldBe("daily");
+            response.Results[1].Name.ShouldBe("daily");
+            response.Results[1].Published.ShouldBe(false);
+            response.Results[1].Description.ShouldBe("Daily roundup email.");
+            response.Results[1].HasDraft.ShouldBe(true);
+            response.Results[1].HasPublished.ShouldBe(true);
+            response.Results[1].LastUse.ShouldBe(new DateTimeOffset(2018, 5, 8, 14, 49, 3, TimeSpan.Zero));
+            response.Results[1].LastUpdateTime.ShouldBe(new DateTimeOffset(2018, 2, 10, 14, 15, 16, TimeSpan.Zero));
+            response.Results[1].SharedWithSubaccounts.ShouldBe(true);
         }
 
         [Fact]
@@ -376,19 +372,17 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().Should().BeTrue();
+            obj.GetProperty("name").GetString().ShouldBe("A new name!");
+            obj.GetProperty("shared_with_subaccounts").GetBoolean().ShouldBe(true);
 
-            obj.GetProperty("name").GetString().Should().Be("A new name!");
-            obj.GetProperty("shared_with_subaccounts").GetBoolean().Should().BeTrue();
-
-            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().Should().Be("marketing@bounces.company.example");
-            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().Should().Be("Example Company Marketing");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("Updated Summer deals for {{name}}");
-            obj.GetProperty("content").GetProperty("reply_to").GetString().Should().Be("Summer deals <summer_deals@company.example>");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("Updated: Check out these deals {{name}}!");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<b>Updated: Check out these deals {{name}}!</b>");
+            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().ShouldBe("marketing@bounces.company.example");
+            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().ShouldBe("Example Company Marketing");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("Updated Summer deals for {{name}}");
+            obj.GetProperty("content").GetProperty("reply_to").GetString().ShouldBe("Summer deals <summer_deals@company.example>");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("Updated: Check out these deals {{name}}!");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Updated: Check out these deals {{name}}!</b>");
         }
 
         [Fact]
@@ -434,19 +428,17 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().Should().BeTrue();
+            obj.GetProperty("name").GetString().ShouldBe("A new name!");
+            obj.GetProperty("shared_with_subaccounts").GetBoolean().ShouldBe(true);
 
-            obj.GetProperty("name").GetString().Should().Be("A new name!");
-            obj.GetProperty("shared_with_subaccounts").GetBoolean().Should().BeTrue();
-
-            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().Should().Be("marketing@bounces.company.example");
-            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().Should().Be("Example Company Marketing");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("Updated Summer deals for {{name}}");
-            obj.GetProperty("content").GetProperty("reply_to").GetString().Should().Be("Summer deals <summer_deals@company.example>");
-            obj.GetProperty("content").GetProperty("text").GetString().Should().Be("Updated: Check out these deals {{name}}!");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<b>Updated: Check out these deals {{name}}!</b>");
+            obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().ShouldBe("marketing@bounces.company.example");
+            obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().ShouldBe("Example Company Marketing");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("Updated Summer deals for {{name}}");
+            obj.GetProperty("content").GetProperty("reply_to").GetString().ShouldBe("Summer deals <summer_deals@company.example>");
+            obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("Updated: Check out these deals {{name}}!");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Updated: Check out these deals {{name}}!</b>");
         }
     
         [Fact]
@@ -485,14 +477,12 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("another_summer_sale");
-            obj.GetProperty("name").GetString().Should().Be("Summer Sale!");
-            obj.GetProperty("published").GetBoolean().Should().BeTrue();
-            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().Should().BeFalse();
-            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().Should().BeTrue();
-            obj.GetProperty("content").GetProperty("email_rfc822").GetString().Should().Be("Content-Type: text/plain\nFrom: Example Company Marketing <marketing@bounces.company.example>\nReply-To:Summer deals <summer_deals@company.example>\nX-Example-Header: Summer2014\nSubject: Summer deals for {{name}}\n\nCheck out these deals {{name}}!");
+obj.GetProperty("id").GetString().ShouldBe("another_summer_sale");
+            obj.GetProperty("name").GetString().ShouldBe("Summer Sale!");
+            obj.GetProperty("published").GetBoolean().ShouldBe(true);
+            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(false);
+            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(true);
+            obj.GetProperty("content").GetProperty("email_rfc822").GetString().ShouldBe("Content-Type: text/plain\nFrom: Example Company Marketing <marketing@bounces.company.example>\nReply-To:Summer deals <summer_deals@company.example>\nX-Example-Header: Summer2014\nSubject: Summer deals for {{name}}\n\nCheck out these deals {{name}}!");
         }
 
         [Fact]
@@ -509,7 +499,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateTemplateResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("another_summer_sale");
+            response!.Results.Id.ShouldBe("another_summer_sale");
         }
 
         [Fact]
@@ -549,15 +539,13 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("substitution_data").GetProperty("name").GetString().Should().Be("Natalie");
-            obj.GetProperty("substitution_data").GetProperty("age").GetInt32().Should().Be(35);
-            obj.GetProperty("substitution_data").GetProperty("member").GetBoolean().Should().BeTrue();
+obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("Natalie");
+            obj.GetProperty("substitution_data").GetProperty("age").GetInt32().ShouldBe(35);
+            obj.GetProperty("substitution_data").GetProperty("member").GetBoolean().ShouldBe(true);
         
-            obj.GetProperty("content").GetProperty("from").GetString().Should().Be("sandbox@sparkpostbox.com");
-            obj.GetProperty("content").GetProperty("subject").GetString().Should().Be("Summer deals for {{name}}");
-            obj.GetProperty("content").GetProperty("html").GetString().Should().Be("<b>Check out these deals {{name}}!</b>");
+            obj.GetProperty("content").GetProperty("from").GetString().ShouldBe("sandbox@sparkpostbox.com");
+            obj.GetProperty("content").GetProperty("subject").GetString().ShouldBe("Summer deals for {{name}}");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Check out these deals {{name}}!</b>");
         }
 
         [Fact]
@@ -575,8 +563,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<PreviewTemplateResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Subject.Should().Be("Summer deals for Natalie");
-            response!.Results.Html.Should().Be("<b>Check out these deals Natalie!</b>");
+            response!.Results.Subject.ShouldBe("Summer deals for Natalie");
+            response!.Results.Html.ShouldBe("<b>Check out these deals Natalie!</b>");
         }
     }
 }

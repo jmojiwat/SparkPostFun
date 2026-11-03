@@ -2,12 +2,13 @@
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions;
-using FluentAssertions.LanguageExt;
+using Shouldly;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Sending;
 using Xunit;
 using static System.Reflection.Assembly;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -24,7 +25,7 @@ public class TemplateTest
         
         var result = TemplateExtensions.ParseTemplateContentFrom(template);
         
-        result.Should().Be(new SenderAddress("abc@example.com"));
+        result.ShouldBe(new SenderAddress("abc@example.com"));
     }
     
     [Fact]
@@ -37,15 +38,15 @@ public class TemplateTest
         
         var result = TemplateExtensions.ParseTemplateContentFrom(template);
         
-        result.Should().Be(new SenderAddress("abc@example.com"));
+        result.ShouldBe(new SenderAddress("abc@example.com"));
     }
     
     [Theory, TemplateAutoData]
     public async Task ListTemplates_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await TemplateExtensions.ListTemplates()(env).IfFailThrow();
+        var response = await TemplateExtensions.ListTemplates().RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
 
     private class TemplateAutoDataAttribute : AutoDataAttribute

@@ -6,39 +6,35 @@ namespace SparkPostFun.Receiving;
 
 public static class InboundDomainExtensions
 {
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> CreateInboundDomain(
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> CreateInboundDomain(
         CreateInboundDomainRequest request)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inbound-domains"
-            select env.Client.Post(requestUrl, request)
-                .MapAsync(ClientExtensions.ToResponse<Unit>);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Post(($"/api/{env.Version}/inbound-domains"), request)
+                .MapAsync(ClientExtensions.ToResponse<Unit>)
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, RetrieveInboundDomainResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveInboundDomainResponse>>
         RetrieveInboundDomain(string domain)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inbound-domains/{domain}"
-            select env.Client.Get<RetrieveInboundDomainResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveInboundDomainResponse>>(
+            env => env.Client.Get<RetrieveInboundDomainResponse>(($"/api/{env.Version}/inbound-domains/{domain}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, Unit>>> DeleteInboundDomain(string domain)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteInboundDomain(string domain)
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inbound-domains/{domain}"
-            select env.Client.Delete(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
+            env => env.Client.Delete(($"/api/{env.Version}/inbound-domains/{domain}"))
+            );
     }
 
-    public static Reader<SparkPostEnvironment, Task<Either<ErrorResponse, ListInboundDomainsResponse>>>
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListInboundDomainsResponse>>
         ListInboundDomains()
     {
-        return
-            from env in ask<SparkPostEnvironment>()
-            let requestUrl = $"/api/{env.Version}/inbound-domains"
-            select env.Client.Get<ListInboundDomainsResponse>(requestUrl);
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListInboundDomainsResponse>>(
+            env => env.Client.Get<ListInboundDomainsResponse>(($"/api/{env.Version}/inbound-domains"))
+            );
     }
 }

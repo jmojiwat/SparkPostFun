@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace SparkPostFun.Sending
 {
@@ -11,5 +11,10 @@ namespace SparkPostFun.Sending
         public string AmpHtml { get; init; }
         public string ReplyTo { get; init; }
         public IDictionary<string, string> Headers { get; init; }
+
+        /// <summary>
+        /// Populated for templates created from RFC822 content.
+        /// </summary>
+        public string EmailRfc822 { get; init; }
     }
 }

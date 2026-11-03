@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Receiving;
 using Xunit;
@@ -35,18 +35,16 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("name").GetString().ShouldBe("Replies Webhook");
+            obj.GetProperty("target").GetString().ShouldBe("https://webhooks.customer.example/replies");
+            obj.GetProperty("auth_token").GetString().ShouldBe("5ebe2294ecd0e0f08eab7690d2a6ee69");
+            obj.GetProperty("auth_type").GetString().ShouldBe("oauth2");
+            obj.GetProperty("auth_request_details").GetProperty("url").GetString().ShouldBe("http://client.example.com/tokens");
+            obj.GetProperty("auth_request_details").GetProperty("body").GetProperty("client_id").GetString().ShouldBe("CLIENT123");
+            obj.GetProperty("auth_request_details").GetProperty("body").GetProperty("client_secret").GetString().ShouldBe("9sdfj791d2bsbf");
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("name").GetString().Should().Be("Replies Webhook");
-            obj.GetProperty("target").GetString().Should().Be("https://webhooks.customer.example/replies");
-            obj.GetProperty("auth_token").GetString().Should().Be("5ebe2294ecd0e0f08eab7690d2a6ee69");
-            obj.GetProperty("auth_type").GetString().Should().Be("oauth2");
-            obj.GetProperty("auth_request_details").GetProperty("url").GetString().Should().Be("http://client.example.com/tokens");
-            obj.GetProperty("auth_request_details").GetProperty("body").GetProperty("client_id").GetString().Should().Be("CLIENT123");
-            obj.GetProperty("auth_request_details").GetProperty("body").GetProperty("client_secret").GetString().Should().Be("9sdfj791d2bsbf");
-
-            obj.GetProperty("custom_headers").GetProperty("x-api-key").GetString().Should().Be("abcd");
-            obj.GetProperty("match").GetProperty("domain").GetString().Should().Be("email.example.com");
+            obj.GetProperty("custom_headers").GetProperty("x-api-key").GetString().ShouldBe("abcd");
+            obj.GetProperty("match").GetProperty("domain").GetString().ShouldBe("email.example.com");
         }
 
         [Fact]
@@ -63,7 +61,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateRelayWebhookResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("12013026328707075");
+            response!.Results.Id.ShouldBe("12013026328707075");
         }
 
         [Fact]
@@ -94,7 +92,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RelayWebhook>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Should().BeEquivalentTo(relayWebhook);
+            response.ShouldBeEquivalentTo(relayWebhook);
         }
 
         [Fact]
@@ -205,7 +203,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RelayWebhookPayload>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Should().BeEquivalentTo(relayWebhookPayload);
+            response.ShouldBeEquivalentTo(relayWebhookPayload);
         }
 
         [Fact]
@@ -242,7 +240,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListRelayWebhooksResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.First().Id.Should().Be("12013026328707075");
+            response!.Results.First().Id.ShouldBe("12013026328707075");
         }
 
         [Fact]
@@ -276,7 +274,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveRelayWebhookResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Name.Should().Be("Replies Webhook");
+            response!.Results.Name.ShouldBe("Replies Webhook");
         }
 
         [Fact]
@@ -298,14 +296,12 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("name").GetString().Should().Be("New Replies Webhook");
-            obj.GetProperty("target").GetString().Should().Be("https://webhook.customer.example/replies");
-            obj.GetProperty("auth_token").GetString().Should().Be("A different auth token");
-            obj.GetProperty("auth_type").GetString().Should().Be("none");
-            obj.GetProperty("custom_headers").GetProperty("x-api-key").GetString().Should().Be("abcd");
-            obj.GetProperty("match").GetProperty("domain").GetString().Should().Be("email.a-different-domain.com");
+obj.GetProperty("name").GetString().ShouldBe("New Replies Webhook");
+            obj.GetProperty("target").GetString().ShouldBe("https://webhook.customer.example/replies");
+            obj.GetProperty("auth_token").GetString().ShouldBe("A different auth token");
+            obj.GetProperty("auth_type").GetString().ShouldBe("none");
+            obj.GetProperty("custom_headers").GetProperty("x-api-key").GetString().ShouldBe("abcd");
+            obj.GetProperty("match").GetProperty("domain").GetString().ShouldBe("email.a-different-domain.com");
         }
 
         [Fact]
@@ -322,7 +318,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateRelayWebhookResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("12013026328707075");
+            response!.Results.Id.ShouldBe("12013026328707075");
         }
 
         [Fact(Skip = "Validate a Relay Webhook documentation unclear.")]
@@ -358,10 +354,10 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ValidateRelayWebhookResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Message.Should().Be("Test POST to endpoint succeeded");
-            response.Results.Response.Status.Should().Be(200);
-            response.Results.Response.Headers["Content-Type"].Should().Be("text/plain");
-            response.Results.Response.Body.Should().Be("OK");
+            response!.Results.Message.ShouldBe("Test POST to endpoint succeeded");
+            response.Results.Response.Status.ShouldBe(200);
+            response.Results.Response.Headers["Content-Type"].ShouldBe("text/plain");
+            response.Results.Response.Body.ShouldBe("OK");
         }
     }
 }

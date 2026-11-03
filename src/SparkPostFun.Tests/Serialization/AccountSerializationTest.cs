@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Accounts;
 using SparkPostFun.Infrastructure;
 using Xunit;
@@ -113,7 +113,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<Account>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Should().BeEquivalentTo(account);
+            response.ShouldBeEquivalentTo(account);
         }
         
             [Fact]
@@ -139,10 +139,8 @@ namespace SparkPostFun.Tests.Serialization
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-        using var scope = new AssertionScope();
-        obj.GetProperty("company_name").GetString().Should().Be("SparkPost");
-        obj.GetProperty("options").GetProperty("smtp_tracking_default").GetBoolean().Should().BeTrue();
+obj.GetProperty("company_name").GetString().ShouldBe("SparkPost");
+        obj.GetProperty("options").GetProperty("smtp_tracking_default").GetBoolean().ShouldBe(true);
     }
 
 
@@ -207,44 +205,44 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveAccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.CustomerId.Should().Be(102938);
-            response.Results.CompanyName.Should().Be("Example Inc");
-            response.Results.CountryCode.Should().Be("US");
-            response.Results.AnniversaryDate.Should().Be(new DateTime(2019, 1, 11, 8, 0, 0));
-            response.Results.Created.Should().Be(new DateTime(2018, 1, 11, 8, 0, 0));
-            response.Results.Updated.Should().Be(new DateTime(2018, 2, 11, 8, 0, 0));
-            response.Results.Status.Should().Be("active");
-            response.Results.TwoFactorAuthenticationRequired.Should().BeFalse();
-            response.Results.StatusUpdated.Should().Be(new DateTime(2018, 12, 21, 13, 21, 41, 442));
-            response.Results.StatusReasonCategory.Should().BeEmpty();
+            response!.Results.CustomerId.ShouldBe(102938);
+            response.Results.CompanyName.ShouldBe("Example Inc");
+            response.Results.CountryCode.ShouldBe("US");
+            response.Results.AnniversaryDate.ShouldBe(new DateTime(2019, 1, 11, 8, 0, 0));
+            response.Results.Created.ShouldBe(new DateTime(2018, 1, 11, 8, 0, 0));
+            response.Results.Updated.ShouldBe(new DateTime(2018, 2, 11, 8, 0, 0));
+            response.Results.Status.ShouldBe("active");
+            response.Results.TwoFactorAuthenticationRequired.ShouldBe(false);
+            response.Results.StatusUpdated.ShouldBe(new DateTime(2018, 12, 21, 13, 21, 41, 442));
+            response.Results.StatusReasonCategory.ShouldBeEmpty();
             
-            response.Results.Subscription.Code.Should().Be("150K-0817");
-            response.Results.Subscription.Name.Should().Be("150K");
-            response.Results.Subscription.PlanVolume.Should().Be(150000);
-            response.Results.Subscription.SelfServe.Should().BeTrue();
-            response.Results.Subscription.Type.Should().Be("manual");
+            response.Results.Subscription.Code.ShouldBe("150K-0817");
+            response.Results.Subscription.Name.ShouldBe("150K");
+            response.Results.Subscription.PlanVolume.ShouldBe(150000);
+            response.Results.Subscription.SelfServe.ShouldBe(true);
+            response.Results.Subscription.Type.ShouldBe("manual");
             
-            response.Results.Support.Online.Should().BeTrue();
-            response.Results.Support.Phone.Should().BeFalse();
+            response.Results.Support.Online.ShouldBe(true);
+            response.Results.Support.Phone.ShouldBe(false);
             
-            response.Results.PendingSubscription.Code.Should().Be("2.5M-0817");
-            response.Results.PendingSubscription.Name.Should().Be("2.5M");
-            response.Results.PendingSubscription.EffectiveDate.Should().Be(new DateTime(2017, 4, 11, 0, 0, 0));
+            response.Results.PendingSubscription.Code.ShouldBe("2.5M-0817");
+            response.Results.PendingSubscription.Name.ShouldBe("2.5M");
+            response.Results.PendingSubscription.EffectiveDate.ShouldBe(new DateTime(2017, 4, 11, 0, 0, 0));
 
-            response.Results.Options.SmtpTrackingDefault.Should().BeFalse();
+            response.Results.Options.SmtpTrackingDefault.ShouldBe(false);
             
-            response.Results.Usage.Timestamp.Should().Be(new DateTime(2016, 3, 17, 5, 19, 0, 932));
-            response.Results.Usage.Day.Used.Should().Be(22003);
-            response.Results.Usage.Day.Limit.Should().Be(50000);
-            response.Results.Usage.Day.Start.Should().Be(new DateTime(2016, 3, 16, 5, 30, 0, 932));
-            response.Results.Usage.Day.End.Should().Be(new DateTime(2016, 3, 17, 5, 30, 0, 932));
-            response.Results.Usage.Month.Used.Should().Be(122596);
-            response.Results.Usage.Month.Limit.Should().Be(1500000);
-            response.Results.Usage.Month.Start.Should().Be(new DateTime(2018, 3, 11, 8, 0, 0));
-            response.Results.Usage.Month.End.Should().Be(new DateTime(2016, 4, 11, 8, 0, 0));
+            response.Results.Usage.Timestamp.ShouldBe(new DateTime(2016, 3, 17, 5, 19, 0, 932));
+            response.Results.Usage.Day.Used.ShouldBe(22003);
+            response.Results.Usage.Day.Limit.ShouldBe(50000);
+            response.Results.Usage.Day.Start.ShouldBe(new DateTime(2016, 3, 16, 5, 30, 0, 932));
+            response.Results.Usage.Day.End.ShouldBe(new DateTime(2016, 3, 17, 5, 30, 0, 932));
+            response.Results.Usage.Month.Used.ShouldBe(122596);
+            response.Results.Usage.Month.Limit.ShouldBe(1500000);
+            response.Results.Usage.Month.Start.ShouldBe(new DateTime(2018, 3, 11, 8, 0, 0));
+            response.Results.Usage.Month.End.ShouldBe(new DateTime(2016, 4, 11, 8, 0, 0));
             
-            response.Results.Usage.Sandbox.Used.Should().Be(3);
-            response.Results.Usage.Sandbox.Limit.Should().Be(5);
+            response.Results.Usage.Sandbox.Used.ShouldBe(3);
+            response.Results.Usage.Sandbox.Limit.ShouldBe(5);
         }
 
         [Fact]
@@ -261,7 +259,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateAccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Message.Should().Be("Account has been updated");
+            response!.Results.Message.ShouldBe("Account has been updated");
         }
     }
 }

@@ -2,11 +2,12 @@
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using Microsoft.Extensions.Configuration;
 using SparkPostFun.Sending;
 using Xunit;
 using static System.Reflection.Assembly;
+using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
@@ -15,9 +16,9 @@ public class AbTestingTest
     [Theory, AbTestingAutoData]
     public async Task ListAbTests_returns_expected_result(SparkPostEnvironment env)
     {
-        var response = await AbTestingExtensions.ListAbTests()(env).IfFailThrow();
+        var response = await AbTestingExtensions.ListAbTests().RunUnsafeAsync(env);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
 
     private class AbTestingAutoDataAttribute()

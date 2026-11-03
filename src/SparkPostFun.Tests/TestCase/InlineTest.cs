@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using FluentAssertions.LanguageExt;
+using Shouldly.LanguageExt;
 using SparkPostFun.Sending;
 using Xunit;
+using LanguageExt;
 
 namespace SparkPostFun.Tests.TestCase;
 
@@ -38,8 +39,8 @@ public class InlineTest(TestCaseEmailsFixture fixture) : IClassFixture<TestCaseE
         var transmission = TransmissionExtensions.CreateTransmissionRequest(recipients, content)
             .WithSubstitutionData(substitutionData);
             
-        var response = await TransmissionExtensions.CreateTransmission(transmission)(fixture.SparkPostEnvironment).IfFailThrow();
+        var response = await TransmissionExtensions.CreateTransmission(transmission).RunUnsafeAsync(fixture.SparkPostEnvironment);
 
-        response.Should().BeRight();
+        response.ShouldBeRight();
     }
 }

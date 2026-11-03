@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -27,10 +27,8 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("domain").GetString().Should().Be("example.domain.com");
-            obj.GetProperty("secure").GetBoolean().Should().BeTrue();
+obj.GetProperty("domain").GetString().ShouldBe("example.domain.com");
+            obj.GetProperty("secure").GetBoolean().ShouldBe(true);
         }
 
 
@@ -48,7 +46,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Domain.Should().Be("example.domain.com");
+            response.Results.Domain.ShouldBe("example.domain.com");
         }
 
         [Fact]
@@ -67,7 +65,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<VerifyTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Verified.Should().Be(true);
+            response.Results.Verified.ShouldBe(true);
         }
 
         [Fact]
@@ -92,8 +90,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Port.Should().Be(443);
-            response.Results.Status.Verified.Should().Be(false);
+            response.Results.Port.ShouldBe(443);
+            response.Results.Status.Verified.ShouldBe(false);
         }
 
         [Fact]
@@ -114,10 +112,8 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("secure").GetBoolean().Should().BeTrue();
-            obj.GetProperty("default").GetBoolean().Should().BeTrue();
+obj.GetProperty("secure").GetBoolean().ShouldBe(true);
+            obj.GetProperty("default").GetBoolean().ShouldBe(true);
         }
 
     
@@ -135,7 +131,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Domain.Should().Be("example.domain.com");
+            response.Results.Domain.ShouldBe("example.domain.com");
         }
 
         [Fact]
@@ -174,8 +170,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListTrackingDomainsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.Should().Be(2);
-            response.Results.First().Port.Should().Be(443);
+            response.Results.Count.ShouldBe(2);
+            response.Results.First().Port.ShouldBe(443);
         }
     }
 }

@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -25,7 +25,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CancelAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Status.Should().Be("cancelled");
+            response.Results.Status.ShouldBe("cancelled");
         }
 
         [Fact]
@@ -51,23 +51,21 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
+            obj.GetProperty("name").GetString().ShouldBe("Payment Confirmation");
+            obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
+            obj.GetProperty("audience_selection").GetString().ShouldBe("percent");
+            obj.GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
+            obj.GetProperty("test_mode").GetString().ShouldBe("bayesian");
+            obj.GetProperty("confidence_level").GetDouble().ShouldBe(0.99);
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("payment-confirmation");
-            obj.GetProperty("name").GetString().Should().Be("Payment Confirmation");
-            obj.GetProperty("metric").GetString().Should().Be("count_unique_confirmed_opened");
-            obj.GetProperty("audience_selection").GetString().Should().Be("percent");
-            obj.GetProperty("start_time").GetDateTimeOffset().Should().Be(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
-            obj.GetProperty("test_mode").GetString().Should().Be("bayesian");
-            obj.GetProperty("confidence_level").GetDouble().Should().Be(0.99);
+            obj.GetProperty("default_template").GetProperty("template_id").GetString().ShouldBe("default_payment_confirmation_template");
+            obj.GetProperty("default_template").GetProperty("percent").GetInt32().ShouldBe(50);
 
-            obj.GetProperty("default_template").GetProperty("template_id").GetString().Should().Be("default_payment_confirmation_template");
-            obj.GetProperty("default_template").GetProperty("percent").GetInt32().Should().Be(50);
-
-            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().Should().Be("payment_confirmation_variant1");
-            obj.GetProperty("variants")[0].GetProperty("percent").GetInt32().Should().Be(25);
-            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().Should().Be("payment_confirmation_variant2");
-            obj.GetProperty("variants")[1].GetProperty("percent").GetInt32().Should().Be(25);
+            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().ShouldBe("payment_confirmation_variant1");
+            obj.GetProperty("variants")[0].GetProperty("percent").GetInt32().ShouldBe(25);
+            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().ShouldBe("payment_confirmation_variant2");
+            obj.GetProperty("variants")[1].GetProperty("percent").GetInt32().ShouldBe(25);
         }
 
         [Fact]
@@ -81,7 +79,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("payment-confirmation");
+            response!.Results.Id.ShouldBe("payment-confirmation");
         }
 
         [Fact]
@@ -107,23 +105,21 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
+            obj.GetProperty("name").GetString().ShouldBe("Payment Confirmation");
+            obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
+            obj.GetProperty("audience_selection").GetString().ShouldBe("sample_size");
+            obj.GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
+            obj.GetProperty("test_mode").GetString().ShouldBe("learning");
+            obj.GetProperty("total_sample_size").GetInt32().ShouldBe(60000);
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("payment-confirmation");
-            obj.GetProperty("name").GetString().Should().Be("Payment Confirmation");
-            obj.GetProperty("metric").GetString().Should().Be("count_unique_confirmed_opened");
-            obj.GetProperty("audience_selection").GetString().Should().Be("sample_size");
-            obj.GetProperty("start_time").GetDateTimeOffset().Should().Be(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
-            obj.GetProperty("test_mode").GetString().Should().Be("learning");
-            obj.GetProperty("total_sample_size").GetInt32().Should().Be(60000);
+            obj.GetProperty("default_template").GetProperty("template_id").GetString().ShouldBe("default_payment_confirmation_template");
+            obj.GetProperty("default_template").GetProperty("sample_size").GetInt32().ShouldBe(40000);
 
-            obj.GetProperty("default_template").GetProperty("template_id").GetString().Should().Be("default_payment_confirmation_template");
-            obj.GetProperty("default_template").GetProperty("sample_size").GetInt32().Should().Be(40000);
-
-            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().Should().Be("payment_confirmation_variant1");
-            obj.GetProperty("variants")[0].GetProperty("sample_size").GetInt32().Should().Be(10000);
-            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().Should().Be("payment_confirmation_variant2");
-            obj.GetProperty("variants")[1].GetProperty("sample_size").GetInt32().Should().Be(10000);
+            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().ShouldBe("payment_confirmation_variant1");
+            obj.GetProperty("variants")[0].GetProperty("sample_size").GetInt32().ShouldBe(10000);
+            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().ShouldBe("payment_confirmation_variant2");
+            obj.GetProperty("variants")[1].GetProperty("sample_size").GetInt32().ShouldBe(10000);
         }
 
         [Fact]
@@ -140,13 +136,11 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
+            obj.GetProperty("name").GetString().ShouldBe("Payment Confirmation");
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("id").GetString().Should().Be("payment-confirmation");
-            obj.GetProperty("name").GetString().Should().Be("Payment Confirmation");
-
-            obj.GetProperty("default_template").GetProperty("template_id").GetString().Should().Be("default_payment_confirmation_template");
-            obj.GetProperty("default_template").GetProperty("percent").GetInt32().Should().Be(50);
+            obj.GetProperty("default_template").GetProperty("template_id").GetString().ShouldBe("default_payment_confirmation_template");
+            obj.GetProperty("default_template").GetProperty("percent").GetInt32().ShouldBe(50);
         }
 
         [Fact]
@@ -163,7 +157,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("payment-confirmation");
+            response!.Results.Id.ShouldBe("payment-confirmation");
         }
 
         [Fact]
@@ -254,7 +248,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListAbTestsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Count.Should().Be(2);
+            response!.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -306,7 +300,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("password-reset");
+            response!.Results.Id.ShouldBe("password-reset");
         }
 
         [Fact]
@@ -332,7 +326,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("my-draft-test");
+            response!.Results.Id.ShouldBe("my-draft-test");
         }
 
         [Fact]
@@ -354,11 +348,9 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("start_time").GetDateTimeOffset().Should().Be(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
-            obj.GetProperty("end_time").GetDateTimeOffset().Should().Be(new DateTimeOffset(2018, 4, 15, 22, 8, 33, TimeSpan.Zero));
-            obj.GetProperty("engagement_timeout").GetInt32().Should().Be(4);
+obj.GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
+            obj.GetProperty("end_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 15, 22, 8, 33, TimeSpan.Zero));
+            obj.GetProperty("engagement_timeout").GetInt32().ShouldBe(4);
         }
 
         [Fact]
@@ -375,7 +367,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ScheduleAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("payment-confirmation");
+            response!.Results.Id.ShouldBe("payment-confirmation");
         }
 
         [Fact]
@@ -395,17 +387,15 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("total_sample_size").GetInt32().ShouldBe(100000);
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("total_sample_size").GetInt32().Should().Be(100000);
+            obj.GetProperty("default_template").GetProperty("template_id").GetString().ShouldBe("default_password_reset_template");
+            obj.GetProperty("default_template").GetProperty("sample_size").GetInt32().ShouldBe(70000);
 
-            obj.GetProperty("default_template").GetProperty("template_id").GetString().Should().Be("default_password_reset_template");
-            obj.GetProperty("default_template").GetProperty("sample_size").GetInt32().Should().Be(70000);
-
-            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().Should().Be("password_reset_variant1");
-            obj.GetProperty("variants")[0].GetProperty("sample_size").GetInt32().Should().Be(10000);
-            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().Should().Be("password_reset_variant2");
-            obj.GetProperty("variants")[1].GetProperty("sample_size").GetInt32().Should().Be(20000);
+            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().ShouldBe("password_reset_variant1");
+            obj.GetProperty("variants")[0].GetProperty("sample_size").GetInt32().ShouldBe(10000);
+            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().ShouldBe("password_reset_variant2");
+            obj.GetProperty("variants")[1].GetProperty("sample_size").GetInt32().ShouldBe(20000);
         }
 
         [Fact]
@@ -422,7 +412,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Version.Should().Be(2);
+            response!.Results.Version.ShouldBe(2);
         }
 
         [Fact]
@@ -444,17 +434,15 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
+            obj.GetProperty("audience_selection").GetString().ShouldBe("percent");
+            obj.GetProperty("test_mode").GetString().ShouldBe("bayesian");
+            obj.GetProperty("confidence_level").GetDouble().ShouldBe(0.99);
 
-            using var scope = new AssertionScope();
-            obj.GetProperty("metric").GetString().Should().Be("count_unique_confirmed_opened");
-            obj.GetProperty("audience_selection").GetString().Should().Be("percent");
-            obj.GetProperty("test_mode").GetString().Should().Be("bayesian");
-            obj.GetProperty("confidence_level").GetDouble().Should().Be(0.99);
-
-            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().Should().Be("payment_confirmation_variant1");
-            obj.GetProperty("variants")[0].GetProperty("percent").GetInt32().Should().Be(25);
-            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().Should().Be("payment_confirmation_variant2");
-            obj.GetProperty("variants")[1].GetProperty("percent").GetInt32().Should().Be(25);
+            obj.GetProperty("variants")[0].GetProperty("template_id").GetString().ShouldBe("payment_confirmation_variant1");
+            obj.GetProperty("variants")[0].GetProperty("percent").GetInt32().ShouldBe(25);
+            obj.GetProperty("variants")[1].GetProperty("template_id").GetString().ShouldBe("payment_confirmation_variant2");
+            obj.GetProperty("variants")[1].GetProperty("percent").GetInt32().ShouldBe(25);
         }
 
         [Fact]
@@ -471,7 +459,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.Should().Be("payment-confirmation");
+            response!.Results.Id.ShouldBe("payment-confirmation");
         }
     }
 }

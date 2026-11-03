@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -29,11 +29,9 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("domain").GetString().Should().Be("example1.com");
-            obj.GetProperty("tracking_domain").GetString().Should().Be("click.example1.com");
-            obj.GetProperty("shared_with_subaccounts").GetBoolean().Should().BeFalse();
+obj.GetProperty("domain").GetString().ShouldBe("example1.com");
+            obj.GetProperty("tracking_domain").GetString().ShouldBe("click.example1.com");
+            obj.GetProperty("shared_with_subaccounts").GetBoolean().ShouldBe(false);
         }
     
         [Fact]
@@ -57,8 +55,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateSendingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Domain.Should().Be("example1.com");
-            response.Results.Dkim.Selector.Should().Be("scph0316");
+            response.Results.Domain.ShouldBe("example1.com");
+            response.Results.Dkim.Selector.ShouldBe("scph0316");
         }
 
         [Fact]
@@ -72,9 +70,7 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("dkim_verify").GetBoolean().Should().BeTrue();
+obj.GetProperty("dkim_verify").GetBoolean().ShouldBe(true);
         }
     
         [Fact]
@@ -95,10 +91,8 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("verification_mailbox_verify").GetBoolean().Should().BeTrue();
-            obj.GetProperty("verification_mailbox").GetString().Should().Be("susan.calvin");
+obj.GetProperty("verification_mailbox_verify").GetBoolean().ShouldBe(true);
+            obj.GetProperty("verification_mailbox").GetString().ShouldBe("susan.calvin");
         }
     
         [Fact]
@@ -126,8 +120,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<VerifySendingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.OwnershipVerified.Should().Be(true);
-            response.Results.Dns.DkimRecord.Should().Be("k=rsa; h=sha256; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC+W6scd3XWwvC/hPRksfDYFi3ztgyS9OSqnnjtNQeDdTSD1DRx/xFar2wjmzxp2+SnJ5pspaF77VZveN3P/HVmXZVghr3asoV9WBx/uW1nDIUxU35L4juXiTwsMAbgMyh3NqIKTNKyMDy4P8vpEhtH1iv/BrwMdBjHDVCycB8WnwIDAQAB");
+            response.Results.OwnershipVerified.ShouldBe(true);
+            response.Results.Dns.DkimRecord.ShouldBe("k=rsa; h=sha256; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC+W6scd3XWwvC/hPRksfDYFi3ztgyS9OSqnnjtNQeDdTSD1DRx/xFar2wjmzxp2+SnJ5pspaF77VZveN3P/HVmXZVghr3asoV9WBx/uW1nDIUxU35L4juXiTwsMAbgMyh3NqIKTNKyMDy4P8vpEhtH1iv/BrwMdBjHDVCycB8WnwIDAQAB");
         }
 
         [Fact]
@@ -162,8 +156,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSendingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.TrackingDomain.Should().Be("click.example1.com");
-            response.Results.Status.OwnershipVerified.Should().Be(false);
+            response.Results.TrackingDomain.ShouldBe("click.example1.com");
+            response.Results.Status.OwnershipVerified.ShouldBe(false);
         }
 
         [Fact]
@@ -182,13 +176,11 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-        
-            using var scope = new AssertionScope();
-            obj.GetProperty("tracking_domain").GetString().Should().Be("click.example1.com");
-            obj.GetProperty("dkim").GetProperty("private").GetString().Should().Be("MIICXgIBAAKBgQC+W6scd3XWwvC/hPRksfDYFi3ztgyS9OSqnnjtNQeDdTSD1DRx/xFar2wjmzxp2+SnJ5pspaF77VZveN3P/HVmXZVghr3asoV9WBx/uW1nDIUxU35L4juXiTwsMAbgMyh3NqIKTNKyMDy4P8vpEhtH1iv/BrwMdBjHDVCycB8WnwIDAQABAoGBAITb3BCRPBi5lGhHdn+1RgC7cjUQEbSb4eFHm+ULRwQ0UIPWHwiVWtptZ09usHq989fKp1g/PfcNzm8c78uTS6gCxfECweFCRK6EdO6cCCr1cfWvmBdSjzYhODUdQeyWZi2ozqd0FhGWoV4VHseh4iLj36DzleTLtOZj3FhAo1WJAkEA68T+KkGeDyWwvttYtuSiQCCTrXYAWTQnkIUxduCp7Ap6tVeIDn3TaXTj74UbEgaNgLhjG4bX//fdeDW6PaK9YwJBAM6xJmwHLPMgwNVjiz3u/6fhY3kaZTWcxtMkXCjh1QE82KzDwqyrCg7EFjTtFysSHCAZxXZMcivGl4TZLHnydJUCQQCx16+M+mAatuiCnvxlQUMuMiSTNK6Amzm45u9v53nlZeY3weYMYFdHdfe1pebMiwrT7MI9clKebz6svYJVmdtXAkApDAc8VuR3WB7TgdRKNWdyGJGfoD1PO1ZE4iinOcoKV+IT1UCY99Kkgg6C7j62n/8T5OpRBvd5eBPpHxP1F9BNAkEA5Nf2VO9lcTetksHdIeKK+F7sio6UZn0Rv7iUo3ALrN1D1cGfWIh/Y1g==");
-            obj.GetProperty("dkim").GetProperty("public").GetString().Should().Be("MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC+W6scd3XWwvC/hPRksfDYFi3ztgyS9OSqnnjtNQeDdTSD1DRx/xFar2wjmzxp2+SnJ5pspaF77VZveN3P/HVmXZVghr3asoV9WBx/uW1nDIUxU35L4juXiTwsMAbgMyh3NqIKTNKyMDy4P8vpEhtH1iv/BrwMdBjHDVCycB8WnwIDAQAB");
-            obj.GetProperty("dkim").GetProperty("selector").GetString().Should().Be("hello_selector");
-            obj.GetProperty("is_default_bounce_domain").GetBoolean().Should().BeTrue();
+obj.GetProperty("tracking_domain").GetString().ShouldBe("click.example1.com");
+            obj.GetProperty("dkim").GetProperty("private").GetString().ShouldBe("MIICXgIBAAKBgQC+W6scd3XWwvC/hPRksfDYFi3ztgyS9OSqnnjtNQeDdTSD1DRx/xFar2wjmzxp2+SnJ5pspaF77VZveN3P/HVmXZVghr3asoV9WBx/uW1nDIUxU35L4juXiTwsMAbgMyh3NqIKTNKyMDy4P8vpEhtH1iv/BrwMdBjHDVCycB8WnwIDAQABAoGBAITb3BCRPBi5lGhHdn+1RgC7cjUQEbSb4eFHm+ULRwQ0UIPWHwiVWtptZ09usHq989fKp1g/PfcNzm8c78uTS6gCxfECweFCRK6EdO6cCCr1cfWvmBdSjzYhODUdQeyWZi2ozqd0FhGWoV4VHseh4iLj36DzleTLtOZj3FhAo1WJAkEA68T+KkGeDyWwvttYtuSiQCCTrXYAWTQnkIUxduCp7Ap6tVeIDn3TaXTj74UbEgaNgLhjG4bX//fdeDW6PaK9YwJBAM6xJmwHLPMgwNVjiz3u/6fhY3kaZTWcxtMkXCjh1QE82KzDwqyrCg7EFjTtFysSHCAZxXZMcivGl4TZLHnydJUCQQCx16+M+mAatuiCnvxlQUMuMiSTNK6Amzm45u9v53nlZeY3weYMYFdHdfe1pebMiwrT7MI9clKebz6svYJVmdtXAkApDAc8VuR3WB7TgdRKNWdyGJGfoD1PO1ZE4iinOcoKV+IT1UCY99Kkgg6C7j62n/8T5OpRBvd5eBPpHxP1F9BNAkEA5Nf2VO9lcTetksHdIeKK+F7sio6UZn0Rv7iUo3ALrN1D1cGfWIh/Y1g==");
+            obj.GetProperty("dkim").GetProperty("public").GetString().ShouldBe("MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC+W6scd3XWwvC/hPRksfDYFi3ztgyS9OSqnnjtNQeDdTSD1DRx/xFar2wjmzxp2+SnJ5pspaF77VZveN3P/HVmXZVghr3asoV9WBx/uW1nDIUxU35L4juXiTwsMAbgMyh3NqIKTNKyMDy4P8vpEhtH1iv/BrwMdBjHDVCycB8WnwIDAQAB");
+            obj.GetProperty("dkim").GetProperty("selector").GetString().ShouldBe("hello_selector");
+            obj.GetProperty("is_default_bounce_domain").GetBoolean().ShouldBe(true);
         }
 
     
@@ -207,8 +199,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateSendingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Message.Should().Be("Successfully Updated Domain.");
-            response.Results.Domain.Should().Be("example1.com");
+            response.Results.Message.ShouldBe("Successfully Updated Domain.");
+            response.Results.Domain.ShouldBe("example1.com");
         }
 
         [Fact]
@@ -258,8 +250,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListSendingDomainsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.Should().Be(2);
-            response.Results.First().Domain.Should().Be("example1.com");
+            response.Results.Count.ShouldBe(2);
+            response.Results.First().Domain.ShouldBe("example1.com");
         }
     }
 }

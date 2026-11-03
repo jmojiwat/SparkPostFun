@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Text.Json;
-using FluentAssertions;
+using Shouldly;
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Sending;
 using Xunit;
@@ -23,8 +23,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var json = JsonSerializer.Serialize(images, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            json.Should().Contain("name");
-            json.Should().Contain("my_image.jpeg");
+            json.ShouldContain("name");
+            json.ShouldContain("my_image.jpeg");
         }
     }
 }

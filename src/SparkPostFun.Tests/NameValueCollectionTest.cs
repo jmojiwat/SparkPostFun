@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Specialized;
-using FluentAssertions;
+using Shouldly;
 using SparkPostFun.Infrastructure;
 using Xunit;
 
@@ -17,7 +17,7 @@ public class NameValueCollectionTest
 
         NameValueCollectionExtensions.AddIfNotNull(key, o, collection);
 
-        collection[key].Should().Be("true");
+        collection[key].ShouldBe("true");
     }
 
     [Theory]
@@ -30,7 +30,7 @@ public class NameValueCollectionTest
         const string key = "a";
         NameValueCollectionExtensions.AddIfNotNull(key, o, collection);
 
-        collection[key].Should().Be(expected);
+        collection[key].ShouldBe(expected);
     }
 
     [Theory]
@@ -43,7 +43,7 @@ public class NameValueCollectionTest
         const string key = "a";
         NameValueCollectionExtensions.AddIfNotNull(key, o, collection);
 
-        collection[key].Should().Be(expected);
+        collection[key].ShouldBe(expected);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class NameValueCollectionTest
         var date = new DateTime(2025, 1, 1);
         NameValueCollectionExtensions.AddIfNotNull(key, date, collection);
 
-        collection[key].Should().Be("2025-01-01");
+        collection[key].ShouldBe("2025-01-01T00:00:00");
     }
 
     /*
@@ -66,7 +66,7 @@ public class NameValueCollectionTest
         var date = new DateTime(2025, 1, 1);
         NameValueCollectionExtensions.AddIfNotNull(key, (DateTime)null, collection);
 
-        collection[key].Should().Be("2025-01-01");
+        collection[key].ShouldBe("2025-01-01T00:00:00");
     }
 */
 }

@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using System.Text.Json;
-using FluentAssertions;
-using FluentAssertions.Execution;
+using Shouldly;
+
 using SparkPostFun.Infrastructure;
 using SparkPostFun.Receiving;
 using Xunit;
@@ -27,7 +27,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<InboundDomain>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Should().BeEquivalentTo(request);
+            response.ShouldBeEquivalentTo(request);
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveInboundDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Domain.Should().Be("indbound.example.com");
+            response!.Results.Domain.ShouldBe("indbound.example.com");
         }
 
         [Fact]
@@ -66,8 +66,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListInboundDomainsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Count.Should().Be(2);
-            response.Results.First().Domain.Should().Be("indbound.example.com");
+            response!.Results.Count.ShouldBe(2);
+            response.Results.First().Domain.ShouldBe("indbound.example.com");
         }
     
         [Fact]
@@ -83,9 +83,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-
-            using var scope = new AssertionScope();
-            obj.GetProperty("domain").GetString().Should().Be("indbound.example.com");
+obj.GetProperty("domain").GetString().ShouldBe("indbound.example.com");
         }
 
     }
