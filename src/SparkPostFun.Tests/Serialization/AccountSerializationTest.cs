@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.Json;
 using Shouldly;
 
@@ -139,7 +139,7 @@ namespace SparkPostFun.Tests.Serialization
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("company_name").GetString().ShouldBe("SparkPost");
+        obj.GetProperty("company_name").GetString().ShouldBe("SparkPost");
         obj.GetProperty("options").GetProperty("smtp_tracking_default").GetBoolean().ShouldBe(true);
     }
 

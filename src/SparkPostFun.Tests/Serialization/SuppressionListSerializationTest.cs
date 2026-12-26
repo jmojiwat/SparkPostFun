@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.Json;
 using Shouldly;
 
@@ -44,7 +44,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("recipients")[0].GetProperty("recipient").GetString().ShouldBe("rcpt_1@example.com");
+            obj.GetProperty("recipients")[0].GetProperty("recipient").GetString().ShouldBe("rcpt_1@example.com");
             obj.GetProperty("recipients")[0].GetProperty("type").GetString().ShouldBe("transactional");
             obj.GetProperty("recipients")[0].GetProperty("description").GetString().ShouldBe("User requested to not receive any transactional emails.");
 
@@ -70,7 +70,7 @@ obj.GetProperty("recipients")[0].GetProperty("recipient").GetString().ShouldBe("
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("type").GetString().ShouldBe("transactional");
+            obj.GetProperty("type").GetString().ShouldBe("transactional");
             obj.GetProperty("description").GetString().ShouldBe("Unsubscribe from newsletter");
         }
 

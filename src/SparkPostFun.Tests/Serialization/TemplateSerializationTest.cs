@@ -95,7 +95,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("summer_sale");
+            obj.GetProperty("id").GetString().ShouldBe("summer_sale");
             obj.GetProperty("name").GetString().ShouldBe("Summer Sale!");
             obj.GetProperty("published").GetBoolean().ShouldBe(true);
             obj.GetProperty("description").GetString().ShouldBe("Template for a Summer Sale!");
@@ -152,7 +152,7 @@ obj.GetProperty("id").GetString().ShouldBe("summer_sale");
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("Natalie");
+            obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("Natalie");
             obj.GetProperty("substitution_data").GetProperty("age").GetInt32().ShouldBe(35);
             obj.GetProperty("substitution_data").GetProperty("member").GetBoolean().ShouldBe(true);
         }
@@ -372,7 +372,7 @@ obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("N
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
+            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
 
             obj.GetProperty("name").GetString().ShouldBe("A new name!");
             obj.GetProperty("shared_with_subaccounts").GetBoolean().ShouldBe(true);
@@ -428,7 +428,7 @@ obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(tr
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
+            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
 
             obj.GetProperty("name").GetString().ShouldBe("A new name!");
             obj.GetProperty("shared_with_subaccounts").GetBoolean().ShouldBe(true);
@@ -477,7 +477,7 @@ obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(tr
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("another_summer_sale");
+            obj.GetProperty("id").GetString().ShouldBe("another_summer_sale");
             obj.GetProperty("name").GetString().ShouldBe("Summer Sale!");
             obj.GetProperty("published").GetBoolean().ShouldBe(true);
             obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(false);
@@ -539,7 +539,7 @@ obj.GetProperty("id").GetString().ShouldBe("another_summer_sale");
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("Natalie");
+            obj.GetProperty("substitution_data").GetProperty("name").GetString().ShouldBe("Natalie");
             obj.GetProperty("substitution_data").GetProperty("age").GetInt32().ShouldBe(35);
             obj.GetProperty("substitution_data").GetProperty("member").GetBoolean().ShouldBe(true);
         

@@ -39,7 +39,7 @@ public class ReceivingRequestTest
         handler.LastRequest.Method.ShouldBe(HttpMethod.Delete);
         handler.LastRequest.Uri.AbsolutePath.ShouldBe("/api/v1/relay-webhooks/id%2Fwith%20space");
 
-        await RelayWebhooksExtensions.ListRelayWebhooks(env.Client).RunUnsafeAsync(env);
+        await RelayWebhooksExtensions.ListRelayWebhooks().RunUnsafeAsync(env);
         handler.LastRequest.Method.ShouldBe(HttpMethod.Get);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/relay-webhooks");
     }

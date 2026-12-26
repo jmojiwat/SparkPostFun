@@ -1,4 +1,3 @@
-﻿using System.Threading.Tasks;
 using LanguageExt;
 using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 using static SparkPostFun.ClientExtensions;

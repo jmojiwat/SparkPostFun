@@ -1,8 +1,6 @@
 using System.Collections.Specialized;
-using System.Threading.Tasks;
 using LanguageExt;
 using SparkPostFun.Infrastructure;
-using static LanguageExt.Prelude;
 using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 
 namespace SparkPostFun.Analytics;
@@ -12,14 +10,14 @@ public static class EventsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, EventsDocumentationResponse>> EventsDocumentation()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EventsDocumentationResponse>>(
-            (envIO, env) => env.Client.Get<EventsDocumentationResponse>(($"/api/{env.Version}/events/message/documentation"), envIO.Token)
+            (envIO, env) => env.Client.Get<EventsDocumentationResponse>($"/api/{env.Version}/events/message/documentation", envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, EventsSamplesResponse>> EventsSamples()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EventsSamplesResponse>>(
-            (envIO, env) => env.Client.Get<EventsSamplesResponse>(($"/api/{env.Version}/events/message/samples"), envIO.Token)
+            (envIO, env) => env.Client.Get<EventsSamplesResponse>($"/api/{env.Version}/events/message/samples", envIO.Token)
             );
     }
 
@@ -37,7 +35,7 @@ public static class EventsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>> RetrievePage()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>>(
-            (envIO, env) => env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message"), envIO.Token)
+            (envIO, env) => env.Client.Get<RetrievePageEventsResponse>($"/api/{env.Version}/events/message", envIO.Token)
             );
     }
 
@@ -64,7 +62,7 @@ public static class EventsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchIngestEventsResponse>> SearchIngestEvents()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchIngestEventsResponse>>(
-            (envIO, env) => env.Client.Get<SearchIngestEventsResponse>(($"/api/{env.Version}/events/ingest"), envIO.Token)
+            (envIO, env) => env.Client.Get<SearchIngestEventsResponse>($"/api/{env.Version}/events/ingest", envIO.Token)
             );
     }
 
@@ -81,7 +79,7 @@ public static class EventsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchMessageEventsResponse>> SearchMessageEvents()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchMessageEventsResponse>>(
-            (envIO, env) => env.Client.Get<SearchMessageEventsResponse>(($"/api/{env.Version}/events/message"), envIO.Token)
+            (envIO, env) => env.Client.Get<SearchMessageEventsResponse>($"/api/{env.Version}/events/message", envIO.Token)
             );
     }
 

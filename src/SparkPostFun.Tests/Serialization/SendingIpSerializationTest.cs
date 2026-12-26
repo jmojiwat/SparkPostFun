@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Shouldly;
 
 using SparkPostFun.Infrastructure;
@@ -78,7 +78,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("ip_pool").GetString().ShouldBe("too_cool_for_pool");
+        obj.GetProperty("ip_pool").GetString().ShouldBe("too_cool_for_pool");
         }
 
         [Fact]

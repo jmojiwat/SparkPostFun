@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Shouldly;
 
 using SparkPostFun.Infrastructure;
@@ -28,7 +28,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("Marketing IP Pool");
+            obj.GetProperty("name").GetString().ShouldBe("Marketing IP Pool");
             obj.GetProperty("fbl_signing_domain").GetString().ShouldBe("sparkpostmail.com");
             obj.GetProperty("auto_warmup_overflow_pool").GetString().ShouldBe("overflow_pool");
         }

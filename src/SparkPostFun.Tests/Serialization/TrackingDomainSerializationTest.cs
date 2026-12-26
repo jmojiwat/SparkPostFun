@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Text.Json;
 using Shouldly;
 
@@ -27,7 +27,7 @@ namespace SparkPostFun.Tests.Serialization
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("domain").GetString().ShouldBe("example.domain.com");
+            obj.GetProperty("domain").GetString().ShouldBe("example.domain.com");
             obj.GetProperty("secure").GetBoolean().ShouldBe(true);
         }
 
@@ -112,7 +112,7 @@ obj.GetProperty("domain").GetString().ShouldBe("example.domain.com");
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("secure").GetBoolean().ShouldBe(true);
+            obj.GetProperty("secure").GetBoolean().ShouldBe(true);
             obj.GetProperty("default").GetBoolean().ShouldBe(true);
         }
 

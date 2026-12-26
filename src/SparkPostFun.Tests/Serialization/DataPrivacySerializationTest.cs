@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.Json;
 using Shouldly;
 
@@ -35,7 +35,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("recipients")[0].GetString().ShouldBe("email@example.com");
+            obj.GetProperty("recipients")[0].GetString().ShouldBe("email@example.com");
             obj.GetProperty("recipients")[1].GetString().ShouldBe("email2@example.com");
             obj.GetProperty("include_subaccounts").GetBoolean().ShouldBe(false);
         }

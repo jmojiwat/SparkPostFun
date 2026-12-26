@@ -1,7 +1,5 @@
-using System.Threading.Tasks;
 using LanguageExt;
 using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
-using static LanguageExt.Prelude;
 
 namespace SparkPostFun.Sending
 {
@@ -11,7 +9,7 @@ namespace SparkPostFun.Sending
             EmailAddressValidation(string address)
         {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EmailAddressValidationResponse>>(
-            (envIO, env) => env.Client.Get<EmailAddressValidationResponse>(($"/api/{env.Version}/recipient-validation/single/{EscapePath(address)}"), envIO.Token)
+            (envIO, env) => env.Client.Get<EmailAddressValidationResponse>($"/api/{env.Version}/recipient-validation/single/{EscapePath(address)}", envIO.Token)
             );
         }
     }

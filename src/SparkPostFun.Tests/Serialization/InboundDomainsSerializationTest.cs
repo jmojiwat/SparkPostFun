@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Text.Json;
 using Shouldly;
 
@@ -83,7 +83,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("domain").GetString().ShouldBe("indbound.example.com");
+        obj.GetProperty("domain").GetString().ShouldBe("indbound.example.com");
         }
 
     }

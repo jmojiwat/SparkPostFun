@@ -75,7 +75,7 @@ namespace SparkPostFun.Tests
             {
                 Options = options
             };
-transmission.ShouldNotBeNull();
+            transmission.ShouldNotBeNull();
             transmission.Options.ShouldBe(options);
             transmission.Recipients.ShouldBe(new List<Recipient> { recipient });
         }

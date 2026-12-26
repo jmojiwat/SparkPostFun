@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
 using LanguageExt;
 using static LanguageExt.Prelude;
 using static SparkPostFun.ClientExtensions;
@@ -20,7 +19,7 @@ public static class TransmissionExtensions
             (envIO, env) =>
             {
                 var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
-                return env.Client.Post(($"/api/{env.Version}/transmissions/"), requestWithParsedRecipients, envIO.Token)
+                return env.Client.Post($"/api/{env.Version}/transmissions/", requestWithParsedRecipients, envIO.Token)
                     .MapAsync(msg => ToResponse<CreateTransmissionResponse>(msg, envIO.Token));
             });
     }

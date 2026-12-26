@@ -1,30 +1,36 @@
-# SparkPostFun is a C# Library for SparkPost
+# SparkPostFun
 
-SparkPostFun is a functional style C# library using [LanguageExt](https://github.com/louthy/language-ext) for [SparkPost API](https://developers.sparkpost.com/api/).
+SparkPostFun is a functional-style C# library built on .NET 10 and [LanguageExt](https://github.com/louthy/language-ext) v5 for the [SparkPost API](https://developers.sparkpost.com/api/).
 
 ## Features
-- All client calls returns ```Task<Either<TError, TResponse>>``` monad.
-- Invalid states unrepresentable - required fields are obvious when constructing requests.
-- Immutable data.
-- Doesn't throw exceptions.
+- All client calls return `Eff<SparkPostEnvironment, Either<TError, TResponse>>` (lazy, composable effect).
+- Invalid states are unrepresentable — required fields are enforced by request constructors.
+- Immutable record-based request and response models.
+- HTTP/API failures are returned as `Left(TError)` (with `StatusCode` and `RawContent` for non-JSON errors).
+- Cancellation tokens from LanguageExt `EnvIO` are threaded directly into `HttpClient.SendAsync` and response reading.
+- First-class subaccount support via `WithSubaccount(int)` and `WithPrimaryAccount()`.
 
 ## Installation
-To install via NuGet, run the following command in the [Package Manager Console](http://docs.nuget.org/consume/package-manager-console):
+To install via NuGet, run:
+```sh
+dotnet add package SparkPostFun
 ```
-PM> Install-Package SparkPostFun
-```
+
 ## Usage
 
+```csharp
+using System.Collections.Generic;
+using System.Net.Http;
+using LanguageExt;
+using SparkPostFun;
+using SparkPostFun.Sending;
 
-```cs
+using var httpClient = new HttpClient();
+var env = SparkPostEnvironmentExtension.InitializeEnvironment(httpClient, apiKey);
+
 var content = new StoredTemplateContent("black_friday")
 {
     UseDraftTemplate = true
-};
-
-var substitutionData = new Dictionary<string, object>
-{
-    ["discount"] = "25%"
 };
 
 var recipient = new Recipient(new Address("wilma@flintstone.com") { Name = "Wilma Flintstone" })
@@ -36,43 +42,44 @@ var recipient = new Recipient(new Address("wilma@flintstone.com") { Name = "Wilm
     }
 };
 
-var transmission = TransmissionExtensions.CreateTransmission(recipient, content)
-    .WithSubstitutionData(substitutionData);
+var transmission = TransmissionExtensions.CreateTransmissionRequest(recipient, content)
+    .WithSubstitutionData(new Dictionary<string, object> { ["discount"] = "25%" });
 
-var response = await client.CreateTransmission(transmission);
+var effect = TransmissionExtensions.CreateTransmission(transmission);
 
-response.Match(
-  success => ...,
-  fail => ...);
-```
-## Idiomatic Usage (Work in progress)
+// Captures unexpected exceptions and cancellation in Fin<T>
+var fin = await effect.RunAsync(env);
 
-There are extension method helpers that can wrap the client return type if you prefer a more idiomatic approach.
+fin.Match(
+    Succ: either => either.Match(
+        Right: success => ...,
+        Left: error => ...),
+    Fail: ex => ...);
 
-```cs
-var response = await ResponseExtensions.Wrap(client.CreateTransmission(transmission));
-
-if(response.StatusCode == HttpStatusCode.OK) {
-  ...
-}
+// Or, if you want unexpected exceptions (network errors, cancellation) to throw:
+var response = await effect.RunUnsafeAsync(env);
 ```
 
-To use this extension method helpers, you also need to install the ```SparkPostFun.ResponseWrappers``` NuGet package.
+### Cancellation & Subaccounts
 
-**Completed Wrappers**
-- Sending
-    - Transmission
-    - Sending Domains
-    - Tracking Domains
-    - Templates
-    - A/B Testing
-    - Snippets
-    - Recipient Lists
-    - Recipient Validation
-    - Suppression List
-    - Sending IPs
-    - IP Pools
-- Accounts
-    - Account
-    - Subaccounts
-    - Data Privacy
+```csharp
+// Pass a CancellationToken through EnvIO
+var envIO = EnvIO.New(token: cancellationToken);
+var fin = await effect.RunAsync(env, envIO);
+
+// Send requests on behalf of a subaccount (shares the underlying HttpClient)
+var subaccountEnv = env.WithSubaccount(123);
+var subaccountResult = await TemplateExtensions.ListTemplates().RunAsync(subaccountEnv, envIO);
+```
+
+## Running Tests
+
+Tests use xUnit v3 on Microsoft.Testing.Platform (`global.json`). Live SparkPost API tests are tagged with `[Trait("Category", "Live")]` and require a `SparkPost:ApiKey` in user secrets.
+
+```sh
+# Run unit tests (no SparkPost API key required)
+dotnet test --solution src/SparkPostFun.slnx -- --filter-not-trait "Category=Live"
+
+# Run live API tests (requires configured user secrets)
+dotnet test --solution src/SparkPostFun.slnx -- --filter-trait "Category=Live"
+```

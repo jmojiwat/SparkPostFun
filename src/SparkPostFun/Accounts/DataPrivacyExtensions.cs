@@ -1,24 +1,25 @@
-﻿using System.Threading.Tasks;
-using LanguageExt;
+﻿using LanguageExt;
 using static SparkPostFun.ClientExtensions;
 
 namespace SparkPostFun.Accounts;
 
 public static class DataPrivacyExtensions
 {
-    public static Eff<SparkPostEnvironment, Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>> 
+    public static Eff<SparkPostEnvironment, Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>>
         AddRequestToBeForgotten(AddDataPrivacy request)
     {
         return Eff.lift<SparkPostEnvironment, Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>>(
-            (envIO, env) => env.Client.Post(($"/api/{env.Version}/data-privacy/rtbf-request"), request, envIO.Token)
+            (envIO, env) => env.Client.Post($"/api/{env.Version}/data-privacy/rtbf-request", request, envIO.Token)
                 .MapAsync(msg => ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>(msg, envIO.Token))
             );
     }
 
-    public static Task<Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>> AddOptOut(this Client @this, AddDataPrivacy request)
+    public static Eff<SparkPostEnvironment, Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>>
+        AddOptOut(AddDataPrivacy request)
     {
-        var requestUrl = $"/api/{@this.Version}/data-privacy/opt-out-request";
-        return @this.Post(requestUrl, request)
-            .MapAsync(msg => ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>(msg));
+        return Eff.lift<SparkPostEnvironment, Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>>(
+            (envIO, env) => env.Client.Post($"/api/{env.Version}/data-privacy/opt-out-request", request, envIO.Token)
+                .MapAsync(msg => ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>(msg, envIO.Token))
+            );
     }
 }

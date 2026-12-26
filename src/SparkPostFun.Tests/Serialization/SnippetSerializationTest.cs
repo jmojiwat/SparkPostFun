@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using Shouldly;
 
 using LanguageExt;
@@ -30,7 +30,7 @@ namespace SparkPostFun.Tests.Serialization
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("header");
+            obj.GetProperty("id").GetString().ShouldBe("header");
             obj.GetProperty("name").GetString().ShouldBe("Header snippet");
             obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Our cool header snippet for {{name}}</b>");
         }
@@ -133,7 +133,7 @@ obj.GetProperty("id").GetString().ShouldBe("header");
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Our updated footer</b>");
+            obj.GetProperty("content").GetProperty("html").GetString().ShouldBe("<b>Our updated footer</b>");
             obj.GetProperty("content").GetProperty("text").GetString().ShouldBe("Our updated footer");
             obj.GetProperty("content").GetProperty("amp_html").GetString().ShouldBe("<b>Our updated footer</b>");
         }

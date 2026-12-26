@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Shouldly;
@@ -35,7 +35,7 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("Replies Webhook");
+            obj.GetProperty("name").GetString().ShouldBe("Replies Webhook");
             obj.GetProperty("target").GetString().ShouldBe("https://webhooks.customer.example/replies");
             obj.GetProperty("auth_token").GetString().ShouldBe("5ebe2294ecd0e0f08eab7690d2a6ee69");
             obj.GetProperty("auth_type").GetString().ShouldBe("oauth2");
@@ -282,7 +282,7 @@ obj.GetProperty("name").GetString().ShouldBe("Replies Webhook");
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("New Replies Webhook");
+            obj.GetProperty("name").GetString().ShouldBe("New Replies Webhook");
             obj.GetProperty("target").GetString().ShouldBe("https://webhook.customer.example/replies");
             obj.GetProperty("auth_token").GetString().ShouldBe("A different auth token");
             obj.GetProperty("auth_type").GetString().ShouldBe("none");

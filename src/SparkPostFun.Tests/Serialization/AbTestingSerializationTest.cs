@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Shouldly;
@@ -51,7 +51,7 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
+            obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
             obj.GetProperty("name").GetString().ShouldBe("Payment Confirmation");
             obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
             obj.GetProperty("audience_selection").GetString().ShouldBe("percent");
@@ -105,7 +105,7 @@ obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
+            obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
             obj.GetProperty("name").GetString().ShouldBe("Payment Confirmation");
             obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
             obj.GetProperty("audience_selection").GetString().ShouldBe("sample_size");
@@ -136,7 +136,7 @@ obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
+            obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
             obj.GetProperty("name").GetString().ShouldBe("Payment Confirmation");
 
             obj.GetProperty("default_template").GetProperty("template_id").GetString().ShouldBe("default_payment_confirmation_template");
@@ -348,7 +348,7 @@ obj.GetProperty("id").GetString().ShouldBe("payment-confirmation");
             */
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
+            obj.GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 3, 22, 8, 33, TimeSpan.Zero));
             obj.GetProperty("end_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 4, 15, 22, 8, 33, TimeSpan.Zero));
             obj.GetProperty("engagement_timeout").GetInt32().ShouldBe(4);
         }
@@ -387,7 +387,7 @@ obj.GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(20
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("total_sample_size").GetInt32().ShouldBe(100000);
+            obj.GetProperty("total_sample_size").GetInt32().ShouldBe(100000);
 
             obj.GetProperty("default_template").GetProperty("template_id").GetString().ShouldBe("default_password_reset_template");
             obj.GetProperty("default_template").GetProperty("sample_size").GetInt32().ShouldBe(70000);
@@ -434,7 +434,7 @@ obj.GetProperty("total_sample_size").GetInt32().ShouldBe(100000);
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
+            obj.GetProperty("metric").GetString().ShouldBe("count_unique_confirmed_opened");
             obj.GetProperty("audience_selection").GetString().ShouldBe("percent");
             obj.GetProperty("test_mode").GetString().ShouldBe("bayesian");
             obj.GetProperty("confidence_level").GetDouble().ShouldBe(0.99);

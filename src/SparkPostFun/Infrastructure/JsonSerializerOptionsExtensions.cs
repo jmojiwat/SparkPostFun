@@ -10,7 +10,6 @@ namespace SparkPostFun.Infrastructure
         public static JsonSerializerOptions DefaultJsonSerializerOptions()
         {
             var jsonSnakeCaseNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
-//            var jsonSnakeCaseNamingPolicy = new JsonSnakeCaseNamingPolicy();
             return new JsonSerializerOptions
             {
                 PropertyNamingPolicy = jsonSnakeCaseNamingPolicy,

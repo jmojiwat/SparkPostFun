@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -61,7 +61,7 @@ namespace SparkPostFun.Tests.Serialization
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(false);
+            obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(false);
             obj.GetProperty("options").GetProperty("transactional").GetBoolean().ShouldBe(true);
             obj.GetProperty("options").GetProperty("ip_pool").GetString().ShouldBe("my_ip_pool");
             obj.GetProperty("options").GetProperty("inline_css").GetBoolean().ShouldBe(true);
@@ -107,7 +107,7 @@ obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(f
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("recipients").GetProperty("list_id").GetString().ShouldBe("christmas_sales_2013");
+            obj.GetProperty("recipients").GetProperty("list_id").GetString().ShouldBe("christmas_sales_2013");
         
             obj.GetProperty("content").GetProperty("from").GetProperty("name").GetString().ShouldBe("Our Store");
             obj.GetProperty("content").GetProperty("from").GetProperty("email").GetString().ShouldBe("deals@example.com");
@@ -193,7 +193,7 @@ obj.GetProperty("recipients").GetProperty("list_id").GetString().ShouldBe("chris
             }
             */
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
+            obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(true);
             obj.GetProperty("options").GetProperty("click_tracking").GetBoolean().ShouldBe(true);
 
             obj.GetProperty("metadata").GetProperty("user_type").GetString().ShouldBe("students");
@@ -229,7 +229,7 @@ obj.GetProperty("options").GetProperty("open_tracking").GetBoolean().ShouldBe(tr
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-response!.Results.TotalRejectedRecipients.ShouldBe(0);
+            response!.Results.TotalRejectedRecipients.ShouldBe(0);
             response.Results.TotalAcceptedRecipients.ShouldBe(1);
             response.Results.Id.ShouldBe("11668787484950529");
         }
@@ -278,7 +278,7 @@ response!.Results.TotalRejectedRecipients.ShouldBe(0);
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("content").GetProperty("template_id").GetString().ShouldBe("black_friday");
+            obj.GetProperty("content").GetProperty("template_id").GetString().ShouldBe("black_friday");
             obj.GetProperty("content").GetProperty("use_draft_template").GetBoolean().ShouldBe(true);
 
             obj.GetProperty("substitution_data").GetProperty("discount").GetString().ShouldBe("25%");
@@ -317,7 +317,7 @@ obj.GetProperty("content").GetProperty("template_id").GetString().ShouldBe("blac
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-response!.Errors.First().Message.ShouldBe("transmission created, but with validation errors");
+            response!.Errors.First().Message.ShouldBe("transmission created, but with validation errors");
             response.Errors.First().Code.ShouldBe("2000");
             response.Results.RecipientToErrors.First().Message.ShouldBe("required field is missing");
             response.Results.RecipientToErrors.First().Description.ShouldBe("address.email is required for each recipient");
@@ -344,7 +344,7 @@ response!.Errors.First().Message.ShouldBe("transmission created, but with valida
                 """;
         
             var response = JsonSerializer.Deserialize<ErrorResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-response!.Errors.First().Message.ShouldBe("Subresource not found");
+            response!.Errors.First().Message.ShouldBe("Subresource not found");
             response!.Errors.First().Description.ShouldBe("template 'christmas_offer' does not exist");
             response!.Errors.First().Code.ShouldBe("1603");
         }
@@ -384,7 +384,7 @@ response!.Errors.First().Message.ShouldBe("Subresource not found");
             }        
             */
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("content").GetProperty("ab_test_id").GetString().ShouldBe("password_reset");
+            obj.GetProperty("content").GetProperty("ab_test_id").GetString().ShouldBe("password_reset");
 
             obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
             obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
@@ -407,7 +407,7 @@ obj.GetProperty("content").GetProperty("ab_test_id").GetString().ShouldBe("passw
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-response!.Results.TotalRejectedRecipients.ShouldBe(0);
+            response!.Results.TotalRejectedRecipients.ShouldBe(0);
             response.Results.TotalAcceptedRecipients.ShouldBe(1);
             response.Results.Id.ShouldBe("11668787493850529");
         }
@@ -455,7 +455,7 @@ response!.Results.TotalRejectedRecipients.ShouldBe(0);
             */
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("description").GetString().ShouldBe("Christmas Campaign Email");
+            obj.GetProperty("description").GetString().ShouldBe("Christmas Campaign Email");
 
             obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("wilma@flintstone.com");
             obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("name").GetString().ShouldBe("Wilma Flintstone");
@@ -481,7 +481,7 @@ obj.GetProperty("description").GetString().ShouldBe("Christmas Campaign Email");
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-response!.Results.TotalRejectedRecipients.ShouldBe(0);
+            response!.Results.TotalRejectedRecipients.ShouldBe(0);
             response.Results.TotalAcceptedRecipients.ShouldBe(1);
             response.Results.Id.ShouldBe("11668787493850529");
         }
@@ -516,7 +516,7 @@ response!.Results.TotalRejectedRecipients.ShouldBe(0);
             }        
             */
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("Fall Sale");
+            obj.GetProperty("name").GetString().ShouldBe("Fall Sale");
             obj.GetProperty("campaign_id").GetString().ShouldBe("fall");
 
             obj.GetProperty("options").GetProperty("start_time").GetDateTimeOffset().ShouldBe(new DateTimeOffset(2018, 9, 11, 8, 0, 0, TimeSpan.FromHours(-4)));
@@ -540,7 +540,7 @@ obj.GetProperty("name").GetString().ShouldBe("Fall Sale");
                 """;
 
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-response!.Results.TotalRejectedRecipients.ShouldBe(1000);
+            response!.Results.TotalRejectedRecipients.ShouldBe(1000);
             response.Results.TotalAcceptedRecipients.ShouldBe(0);
             response.Results.Id.ShouldBe("11668787484950529");
         }
@@ -563,7 +563,7 @@ response!.Results.TotalRejectedRecipients.ShouldBe(1000);
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
             obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("cc@thatperson.com");
             obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");
             obj.GetProperty("content").GetProperty("from").GetString().ShouldBe("you@fromyou.com");
@@ -590,7 +590,7 @@ obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").Get
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
             obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("bcc@thatperson.com");
             obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");
             obj.GetProperty("content").GetProperty("from").GetString().ShouldBe("you@fromyou.com");
@@ -617,7 +617,7 @@ obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").Get
                 JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
         
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
+            obj.GetProperty("recipients")[0].GetProperty("address").GetProperty("email").GetString().ShouldBe("to@thisperson.com");
         
             obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("email").GetString().ShouldBe("cc@thatperson.com");
             obj.GetProperty("recipients")[1].GetProperty("address").GetProperty("header_to").GetString().ShouldBe("to@thisperson.com");

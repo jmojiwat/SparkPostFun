@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.Json;
 using Shouldly;
 
@@ -88,7 +88,7 @@ namespace SparkPostFun.Tests.Serialization
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("id").GetString().ShouldBe("unique_id_4_graduate_students_list");
+            obj.GetProperty("id").GetString().ShouldBe("unique_id_4_graduate_students_list");
             obj.GetProperty("name").GetString().ShouldBe("graduate_students");
             obj.GetProperty("description").GetString().ShouldBe("An email list of graduate students at UMBC");
 
@@ -212,7 +212,7 @@ obj.GetProperty("id").GetString().ShouldBe("unique_id_4_graduate_students_list")
             var json = JsonSerializer.Serialize(request, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("updated_graduate_students");
+            obj.GetProperty("name").GetString().ShouldBe("updated_graduate_students");
             obj.GetProperty("description").GetString().ShouldBe("An email list of graduate students at UMBC");
 
             obj.GetProperty("attributes").GetProperty("internal_id").GetInt32().ShouldBe(112);

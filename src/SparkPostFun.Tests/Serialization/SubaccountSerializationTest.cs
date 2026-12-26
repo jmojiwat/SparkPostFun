@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.Json;
 using Shouldly;
 
@@ -59,7 +59,7 @@ namespace SparkPostFun.Tests.Serialization
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("Sparkle Ponies");
+        obj.GetProperty("name").GetString().ShouldBe("Sparkle Ponies");
         obj.GetProperty("key_label").GetString().ShouldBe("API Key for Sparkle Ponies Subaccount");
         obj.GetProperty("key_grants")[0].GetString().ShouldBe("smtp/inject");
         obj.GetProperty("key_grants")[1].GetString().ShouldBe("sending_domains/manage");
@@ -95,7 +95,7 @@ obj.GetProperty("name").GetString().ShouldBe("Sparkle Ponies");
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("name").GetString().ShouldBe("Hey Joe! Garrage and Parts");
+        obj.GetProperty("name").GetString().ShouldBe("Hey Joe! Garrage and Parts");
         obj.GetProperty("status").GetString().ShouldBe("suspended");
         obj.GetProperty("ip_pool").GetString().ShouldBeEmpty();
     }
@@ -121,7 +121,7 @@ obj.GetProperty("name").GetString().ShouldBe("Hey Joe! Garrage and Parts");
         */
 
         var obj = JsonSerializer.Deserialize<JsonElement>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
-obj.GetProperty("options").GetProperty("deliverability").GetBoolean().ShouldBe(true);
+    obj.GetProperty("options").GetProperty("deliverability").GetBoolean().ShouldBe(true);
     }
 
         [Fact]

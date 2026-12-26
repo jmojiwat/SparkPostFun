@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using System.Threading.Tasks;
 using LanguageExt;
 using SparkPostFun.Infrastructure;
-using static LanguageExt.Prelude;
 using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 
 namespace SparkPostFun.Analytics;
@@ -14,14 +12,14 @@ public static class MetricsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, AdvancedQueryJsonSchemaResponse>> AdvancedQueryJsonSchema()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, AdvancedQueryJsonSchemaResponse>>(
-            (envIO, env) => env.Client.Get<AdvancedQueryJsonSchemaResponse>(($"/api/{env.Version}/metrics/deliverability/query-filters-schema"), envIO.Token)
+            (envIO, env) => env.Client.Get<AdvancedQueryJsonSchemaResponse>($"/api/{env.Version}/metrics/deliverability/query-filters-schema", envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>> DiscoverabilityLinks()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>>(
-            (envIO, env) => env.Client.Get<DiscoverabilityLinksResponse>(($"/api/{env.Version}/metrics"), envIO.Token)
+            (envIO, env) => env.Client.Get<DiscoverabilityLinksResponse>($"/api/{env.Version}/metrics", envIO.Token)
             );
     }
 
@@ -401,7 +399,7 @@ public static class MetricsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>> IpPoolsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<IpPoolsMetricsResponse>(($"/api/{env.Version}/metrics/ip-pools"), envIO.Token)
+            (envIO, env) => env.Client.Get<IpPoolsMetricsResponse>($"/api/{env.Version}/metrics/ip-pools", envIO.Token)
             );
     }
 
@@ -420,7 +418,7 @@ public static class MetricsExtensions
         SendingIpsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingIpsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<SendingIpsMetricsResponse>(($"/api/{env.Version}/metrics/sending-ips"), envIO.Token)
+            (envIO, env) => env.Client.Get<SendingIpsMetricsResponse>($"/api/{env.Version}/metrics/sending-ips", envIO.Token)
             );
     }
 
@@ -439,7 +437,7 @@ public static class MetricsExtensions
         MailboxProviderRegionsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<MailboxProviderRegionsMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-provider-regions"), envIO.Token)
+            (envIO, env) => env.Client.Get<MailboxProviderRegionsMetricsResponse>($"/api/{env.Version}/metrics/mailbox-provider-regions", envIO.Token)
             );
     }
 
@@ -458,7 +456,7 @@ public static class MetricsExtensions
         MailboxProvidersMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProvidersMetricsResponse>>(
-            (envIO, env) => env.Client.Get<MailboxProvidersMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-providers"), envIO.Token)
+            (envIO, env) => env.Client.Get<MailboxProvidersMetricsResponse>($"/api/{env.Version}/metrics/mailbox-providers", envIO.Token)
             );
     }
 
@@ -476,7 +474,7 @@ public static class MetricsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>> CampaignsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<CampaignsMetricsResponse>(($"/api/{env.Version}/metrics/campaigns"), envIO.Token)
+            (envIO, env) => env.Client.Get<CampaignsMetricsResponse>($"/api/{env.Version}/metrics/campaigns", envIO.Token)
             );
     }
 
@@ -494,7 +492,7 @@ public static class MetricsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>> TemplatesMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>>(
-            (envIO, env) => env.Client.Get<TemplatesMetricsResponse>(($"/api/{env.Version}/metrics/templates"), envIO.Token)
+            (envIO, env) => env.Client.Get<TemplatesMetricsResponse>($"/api/{env.Version}/metrics/templates", envIO.Token)
             );
     }
 
@@ -512,7 +510,7 @@ public static class MetricsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>> DomainsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<DomainsMetricsResponse>(($"/api/{env.Version}/metrics/domains"), envIO.Token)
+            (envIO, env) => env.Client.Get<DomainsMetricsResponse>($"/api/{env.Version}/metrics/domains", envIO.Token)
             );
     }
 
@@ -531,7 +529,7 @@ public static class MetricsExtensions
         SubjectCampaignsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SubjectCampaignsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<SubjectCampaignsMetricsResponse>(($"/api/{env.Version}/metrics/subject-campaigns"), envIO.Token)
+            (envIO, env) => env.Client.Get<SubjectCampaignsMetricsResponse>($"/api/{env.Version}/metrics/subject-campaigns", envIO.Token)
             );
     }
 
@@ -550,7 +548,7 @@ public static class MetricsExtensions
         SendingDomainsMetrics()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingDomainsMetricsResponse>>(
-            (envIO, env) => env.Client.Get<SendingDomainsMetricsResponse>(($"/api/{env.Version}/metrics/sending-domains"), envIO.Token)
+            (envIO, env) => env.Client.Get<SendingDomainsMetricsResponse>($"/api/{env.Version}/metrics/sending-domains", envIO.Token)
             );
     }
 

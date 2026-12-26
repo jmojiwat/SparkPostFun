@@ -79,7 +79,7 @@ public class AccountsRequestTest
         handler.LastRequest.Method.ShouldBe(HttpMethod.Post);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/data-privacy/rtbf-request");
 
-        await env.Client.AddOptOut(rtbf);
+        await DataPrivacyExtensions.AddOptOut(rtbf).RunUnsafeAsync(env);
         handler.LastRequest.Method.ShouldBe(HttpMethod.Post);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/data-privacy/opt-out-request");
     }
