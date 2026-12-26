@@ -12,6 +12,6 @@ namespace SparkPostFun
         /// The raw response body, useful when SparkPost (or a proxy) returns a non JSON error.
         /// </summary>
         [JsonIgnore]
-        public string RawContent { get; init; }
+        public string? RawContent { get; init; }
     }
 }

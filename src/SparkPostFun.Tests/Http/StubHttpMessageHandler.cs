@@ -12,7 +12,7 @@ namespace SparkPostFun.Tests.Http;
 /// <summary>
 /// A captured request. The body is read eagerly because the client disposes the request after sending.
 /// </summary>
-public record CapturedRequest(HttpMethod Method, Uri Uri, IDictionary<string, string> Headers, string ContentType, string Body)
+public record CapturedRequest(HttpMethod Method, Uri Uri, IDictionary<string, string> Headers, string? ContentType, string? Body)
 {
     public string PathAndQuery => Uri.PathAndQuery;
 }
@@ -21,7 +21,7 @@ public record CapturedRequest(HttpMethod Method, Uri Uri, IDictionary<string, st
 /// Records outgoing requests and returns a canned response, so request building and response handling
 /// can be tested without calling SparkPost.
 /// </summary>
-public sealed class StubHttpMessageHandler(HttpStatusCode statusCode = HttpStatusCode.OK, string body = "{}", string mediaType = "application/json")
+public sealed class StubHttpMessageHandler(HttpStatusCode statusCode = HttpStatusCode.OK, string? body = "{}", string mediaType = "application/json")
     : HttpMessageHandler
 {
     public List<CapturedRequest> Requests { get; } = new();
@@ -39,7 +39,7 @@ public sealed class StubHttpMessageHandler(HttpStatusCode statusCode = HttpStatu
         var requestBody = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         var contentType = request.Content?.Headers.ContentType?.MediaType;
 
-        Requests.Add(new CapturedRequest(request.Method, request.RequestUri, headers, contentType, requestBody));
+        Requests.Add(new CapturedRequest(request.Method, request.RequestUri!, headers, contentType, requestBody));
 
         var response = new HttpResponseMessage(statusCode) { RequestMessage = request };
         if (body is not null)
@@ -54,7 +54,7 @@ public sealed class StubHttpMessageHandler(HttpStatusCode statusCode = HttpStatu
 public static class Stub
 {
     public static (SparkPostEnvironment Env, StubHttpMessageHandler Handler) Environment(
-        HttpStatusCode statusCode = HttpStatusCode.OK, string body = "{}", string mediaType = "application/json")
+        HttpStatusCode statusCode = HttpStatusCode.OK, string? body = "{}", string mediaType = "application/json")
     {
         var handler = new StubHttpMessageHandler(statusCode, body, mediaType);
         var env = SparkPostEnvironmentExtension.InitializeEnvironment(new HttpClient(handler), "test-api-key");

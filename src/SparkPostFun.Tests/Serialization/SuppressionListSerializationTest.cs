@@ -88,7 +88,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<BulkCreateOrUpdateSuppressionsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Message.ShouldBe("Suppression List successfully updated");
+            response!.Results.Message.ShouldBe("Suppression List successfully updated");
         }
 
         [Fact]
@@ -105,7 +105,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateOrUpdateSuppressionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Message.ShouldBe("Suppression list successfully updated");
+            response!.Results.Message.ShouldBe("Suppression list successfully updated");
         }
 
         [Fact]
@@ -142,8 +142,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSuppressionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.TotalCount.ShouldBe(2);
-            response.Results.Count.ShouldBe(2);
+            response!.TotalCount.ShouldBe(2);
+            response!.Results.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -187,8 +187,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<SearchSuppressionsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.TotalCount.ShouldBe(3);
-            response.Results.Count.ShouldBe(3);
+            response!.TotalCount.ShouldBe(3);
+            response!.Results!.Count.ShouldBe(3);
         }
 
         [Fact]
@@ -211,8 +211,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveSuppressionSummaryResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Compliance.ShouldBe(1);
-            response.Results.Total.ShouldBe(5437);
+            response!.Results.Compliance.ShouldBe(1);
+            response!.Results.Total.ShouldBe(5437);
         }
     }
 }

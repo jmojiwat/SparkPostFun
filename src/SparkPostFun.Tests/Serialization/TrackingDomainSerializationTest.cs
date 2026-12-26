@@ -46,7 +46,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Domain.ShouldBe("example.domain.com");
+            response!.Results.Domain.ShouldBe("example.domain.com");
         }
 
         [Fact]
@@ -65,7 +65,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<VerifyTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Verified.ShouldBe(true);
+            response!.Results.Verified.ShouldBe(true);
         }
 
         [Fact]
@@ -90,8 +90,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Port.ShouldBe(443);
-            response.Results.Status.Verified.ShouldBe(false);
+            response!.Results.Port.ShouldBe(443);
+            response!.Results.Status!.Verified.ShouldBe(false);
         }
 
         [Fact]
@@ -131,7 +131,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateTrackingDomainResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Domain.ShouldBe("example.domain.com");
+            response!.Results.Domain.ShouldBe("example.domain.com");
         }
 
         [Fact]
@@ -170,8 +170,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListTrackingDomainsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.ShouldBe(2);
-            response.Results.First().Port.ShouldBe(443);
+            response!.Results.Count.ShouldBe(2);
+            response!.Results.First().Port.ShouldBe(443);
         }
     }
 }

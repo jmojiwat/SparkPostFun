@@ -25,7 +25,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CancelAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Status.ShouldBe("cancelled");
+            response!.Results!.Status.ShouldBe("cancelled");
         }
 
         [Fact]
@@ -79,7 +79,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.ShouldBe("payment-confirmation");
+            response!.Results!.Id.ShouldBe("payment-confirmation");
         }
 
         [Fact]
@@ -157,7 +157,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.ShouldBe("payment-confirmation");
+            response!.Results!.Id.ShouldBe("payment-confirmation");
         }
 
         [Fact]
@@ -367,7 +367,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ScheduleAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.ShouldBe("payment-confirmation");
+            response!.Results!.Id.ShouldBe("payment-confirmation");
         }
 
         [Fact]
@@ -412,7 +412,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateAbTestResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Version.ShouldBe(2);
+            response!.Results!.Version.ShouldBe(2);
         }
 
         [Fact]
@@ -459,7 +459,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateAbTestDraftResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response!.Results.Id.ShouldBe("payment-confirmation");
+            response!.Results!.Id.ShouldBe("payment-confirmation");
         }
     }
 }

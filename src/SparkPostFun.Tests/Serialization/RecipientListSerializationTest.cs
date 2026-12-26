@@ -261,7 +261,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateRecipientListResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.ShouldBe("unique_id_4_graduate_students_list");
+            response!.Results!.Id.ShouldBe("unique_id_4_graduate_students_list");
         }
 
         [Fact]
@@ -345,8 +345,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveRecipientListResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.ShouldBe("unique_id_4_graduate_students_list");
-            response.Results.Recipients.Count.ShouldBe(3);
+            response!.Results!.Id.ShouldBe("unique_id_4_graduate_students_list");
+            response!.Results.Recipients!.Count.ShouldBe(3);
         }
 
         [Fact]
@@ -366,8 +366,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateRecipientListResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.ShouldBe("unique_id_4_graduate_students_list");
-            response.Results.Name.ShouldBe("updated_graduate_students");
+            response!.Results!.Id.ShouldBe("unique_id_4_graduate_students_list");
+            response!.Results.Name.ShouldBe("updated_graduate_students");
 
         }
 
@@ -404,7 +404,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListRecipientListsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.ShouldBe(2);
+            response!.Results.Count.ShouldBe(2);
         }
     }
 }

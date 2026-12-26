@@ -47,7 +47,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<CreateIpPoolResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.ShouldBe("marketing_ip_pool");
+            response!.Results.Id.ShouldBe("marketing_ip_pool");
         }
 
         [Fact]
@@ -81,8 +81,8 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<RetrieveIpPoolResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Id.ShouldBe("marketing_ip_pool");
-            response.Results.Ips.Count.ShouldBe(2);
+            response!.Results.Id.ShouldBe("marketing_ip_pool");
+            response!.Results.Ips.Count.ShouldBe(2);
         }
 
         [Fact]
@@ -102,7 +102,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<UpdateIpPoolResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Name.ShouldBe("Updated Marketing Pool");
+            response!.Results.Name.ShouldBe("Updated Marketing Pool");
         }
 
         [Fact]
@@ -138,7 +138,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListIpPoolsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.ShouldBe(2);
+            response!.Results.Count.ShouldBe(2);
         }
     }
 }

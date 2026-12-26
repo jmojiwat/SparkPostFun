@@ -1,8 +1,8 @@
-﻿namespace SparkPostFun.Accounts
+namespace SparkPostFun.Accounts
 {
     public record DataPrivacyError
     {
-        public string Message { get; init; }
-        public string Recipient { get; init; }
+        public string? Message { get; init; }
+        public string? Recipient { get; init; }
     }
 }

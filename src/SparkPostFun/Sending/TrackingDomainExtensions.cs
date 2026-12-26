@@ -29,7 +29,7 @@ namespace SparkPostFun.Sending
             ListTrackingDomains(null, null);
 
         public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListTrackingDomainsResponse>>
-            ListTrackingDomains(bool? @default, IList<int> subaccounts)
+            ListTrackingDomains(bool? @default, IList<int>? subaccounts)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListTrackingDomainsResponse>>(
                 (envIO, env) =>

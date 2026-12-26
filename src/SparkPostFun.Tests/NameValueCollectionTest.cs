@@ -24,7 +24,7 @@ public class NameValueCollectionTest
     [InlineData(true, "true")]
     [InlineData(false, "false")]
     [InlineData(null, null)]
-    public void AddIfNotNull_with_bool_returns_expected_result1(bool? o, string expected)
+    public void AddIfNotNull_with_bool_returns_expected_result1(bool? o, string? expected)
     {
         var collection = new NameValueCollection();
         const string key = "a";
@@ -37,7 +37,7 @@ public class NameValueCollectionTest
     [InlineData("", "")]
     [InlineData("Hello", "Hello")]
     [InlineData(null, null)]
-    public void AddIfNotNull_with_string_returns_expected_result1(string o, string expected)
+    public void AddIfNotNull_with_string_returns_expected_result1(string? o, string? expected)
     {
         var collection = new NameValueCollection();
         const string key = "a";

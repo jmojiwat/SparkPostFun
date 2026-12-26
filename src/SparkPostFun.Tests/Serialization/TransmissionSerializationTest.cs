@@ -319,9 +319,9 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<CreateTransmissionResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
             response!.Errors.First().Message.ShouldBe("transmission created, but with validation errors");
             response.Errors.First().Code.ShouldBe("2000");
-            response.Results.RecipientToErrors.First().Message.ShouldBe("required field is missing");
-            response.Results.RecipientToErrors.First().Description.ShouldBe("address.email is required for each recipient");
-            response.Results.RecipientToErrors.First().Code.ShouldBe("1400");
+            response.Results.RecipientToErrors!.First().Message.ShouldBe("required field is missing");
+            response.Results.RecipientToErrors!.First().Description.ShouldBe("address.email is required for each recipient");
+            response.Results.RecipientToErrors!.First().Code.ShouldBe("1400");
             response.Results.TotalRejectedRecipients.ShouldBe(1);
             response.Results.TotalAcceptedRecipients.ShouldBe(1);
             response.Results.Id.ShouldBe("11668787484950530");

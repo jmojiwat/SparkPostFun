@@ -2,6 +2,6 @@ namespace SparkPostFun.Analytics
 {
     public record Links
     {
-        public string Next { get; set; }
+        public string? Next { get; set; }
     }
 }

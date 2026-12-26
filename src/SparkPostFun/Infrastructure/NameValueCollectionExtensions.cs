@@ -17,6 +17,7 @@ public static class NameValueCollectionExtensions
     public static string NameValueCollectionToQueryString(NameValueCollection collection)
     {
         return string.Join('&', collection.AllKeys
+            .Where(key => key is not null)
             .Select(key => $"{WebUtility.UrlEncode(key)}={WebUtility.UrlEncode(collection[key])}"));
     }
 
@@ -26,7 +27,7 @@ public static class NameValueCollectionExtensions
     public static string WithQueryString(string path, NameValueCollection collection) =>
         collection.Count == 0 ? path : $"{path}?{NameValueCollectionToQueryString(collection)}";
 
-    public static NameValueCollection AddIfNotNull(string key, string value, NameValueCollection collection)
+    public static NameValueCollection AddIfNotNull(string key, string? value, NameValueCollection collection)
     {
         if (value is not null)
         {
@@ -72,7 +73,7 @@ public static class NameValueCollectionExtensions
         return collection;
     }
 
-    public static NameValueCollection AddIfNotNull(string key, object value, NameValueCollection collection)
+    public static NameValueCollection AddIfNotNull(string key, object? value, NameValueCollection collection)
     {
         if (value is not null)
         {
@@ -84,7 +85,7 @@ public static class NameValueCollectionExtensions
     /// <summary>
     /// Adds a comma separated list when the sequence is not null or empty.
     /// </summary>
-    public static NameValueCollection AddIfNotEmpty<TEnum>(string key, IEnumerable<TEnum> values, NameValueCollection collection)
+    public static NameValueCollection AddIfNotEmpty<TEnum>(string key, IEnumerable<TEnum>? values, NameValueCollection collection)
         where TEnum : struct, Enum
     {
         var items = values?.Select(ToApiValue).ToList();
@@ -95,7 +96,7 @@ public static class NameValueCollectionExtensions
         return collection;
     }
 
-    public static NameValueCollection AddIfNotEmpty(string key, IEnumerable<int> values, NameValueCollection collection)
+    public static NameValueCollection AddIfNotEmpty(string key, IEnumerable<int>? values, NameValueCollection collection)
     {
         var items = values?.Select(v => v.ToString(CultureInfo.InvariantCulture)).ToList();
         if (items is { Count: > 0 })
@@ -105,7 +106,7 @@ public static class NameValueCollectionExtensions
         return collection;
     }
 
-    public static NameValueCollection AddIfNotEmpty(string key, IEnumerable<string> values, NameValueCollection collection)
+    public static NameValueCollection AddIfNotEmpty(string key, IEnumerable<string>? values, NameValueCollection collection)
     {
         var items = values?.Where(v => !string.IsNullOrEmpty(v)).ToList();
         if (items is { Count: > 0 })
@@ -134,5 +135,5 @@ public static class NameValueCollectionExtensions
     /// <summary>
     /// Escapes a value used as a URL path segment, e.g. an email address or an id.
     /// </summary>
-    public static string EscapePath(string value) => Uri.EscapeDataString(value ?? string.Empty);
+    public static string EscapePath(string? value) => Uri.EscapeDataString(value ?? string.Empty);
 }

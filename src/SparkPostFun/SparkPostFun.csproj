@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0</TargetFrameworks>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Nullable>disable</Nullable>
+    <Nullable>enable</Nullable>
     <Version>1.0.0-beta.1</Version>
     <Authors>Jacob Mojiwat</Authors>
     <Copyright>Copyright © 2022. Jacob Mojiwat</Copyright>
@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <PackageReference Include="LanguageExt.Core" Version="5.0.0-beta-78" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.403" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="All" />
   </ItemGroup>
 
 </Project>

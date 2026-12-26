@@ -27,7 +27,7 @@ public class RecipientValidationSerializationTest
 
         var response = JsonSerializer.Deserialize<EmailAddressValidationResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-        response.Results.Result.ShouldBe(RecipientValidationResult.Valid);
+        response!.Results.Result.ShouldBe(RecipientValidationResult.Valid);
     }
 }
 

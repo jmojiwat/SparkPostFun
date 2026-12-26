@@ -1,4 +1,4 @@
-﻿namespace SparkPostFun.Sending
+namespace SparkPostFun.Sending
 {
     public record TrackingDomainStatus
     {
@@ -9,6 +9,6 @@
         /// <summary>
         /// Status of the managed TLS certificate, e.g. "pending" or "valid". Only present when a managed certificate is used.
         /// </summary>
-        public string TlsStatus { get; init; }
+        public string? TlsStatus { get; init; }
     }
 }

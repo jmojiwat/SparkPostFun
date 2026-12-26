@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Accounts
+namespace SparkPostFun.Accounts
 {
     public record UpdateAccountResponseResult
     {
-        public string Message { get; init; }
+        public string? Message { get; init; }
     }
 }

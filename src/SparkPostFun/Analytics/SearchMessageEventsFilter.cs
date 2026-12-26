@@ -7,9 +7,9 @@ namespace SparkPostFun.Analytics
     {
         public DateTime? From { get; set; }
         public DateTime? To { get; set; }
-        public string Cursor { get; set; }
+        public string? Cursor { get; set; }
         public int? PerPage { get; set; }
-        public string Delimiter { get; set; }
+        public string? Delimiter { get; set; }
         public IList<string> EventIds { get; set; } = new List<string>();
         public IList<string> Events { get; set; } = new List<string>();
         public IList<string> Recipients { get; set; } = new List<string>();

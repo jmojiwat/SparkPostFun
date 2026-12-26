@@ -37,7 +37,7 @@ namespace SparkPostFun.Tests.Serialization
 
             var response = JsonSerializer.Deserialize<ListSendingIpsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.Results.Count.ShouldBe(2);
+            response!.Results.Count.ShouldBe(2);
         }
 
         [Fact]

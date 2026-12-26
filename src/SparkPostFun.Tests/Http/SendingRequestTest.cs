@@ -121,7 +121,7 @@ public class SendingRequestTest
 
         await TemplateExtensions.PublishTemplateDraft("t").RunUnsafeAsync(env);
 
-        handler.LastRequest.Body.ShouldContain("\"published\": true");
+        handler.LastRequest.Body!.ShouldContain("\"published\": true");
     }
 
     // Sending domains
@@ -164,7 +164,7 @@ public class SendingRequestTest
         await SendingDomainExtensions.CreateDkimKey("example.com", new CreateDkimKey("rotate-2026")).RunUnsafeAsync(env);
         handler.LastRequest.Method.ShouldBe(HttpMethod.Post);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/sending-domains/example.com/dkim-keys");
-        handler.LastRequest.Body.ShouldContain("\"id\": \"rotate-2026\"");
+        handler.LastRequest.Body!.ShouldContain("\"id\": \"rotate-2026\"");
 
         await SendingDomainExtensions.RetrieveDkimKey("example.com", "default").RunUnsafeAsync(env);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/sending-domains/example.com/dkim-keys/default");
@@ -210,7 +210,7 @@ public class SendingRequestTest
         response.ShouldBeOfType<ListTrackingDomainsResponse>();
         response.Results[0].Domain.ShouldBe("click.example.com");
         response.Results[0].UsesManagedCertificate.ShouldBe(true);
-        response.Results[0].Status.TlsStatus.ShouldBe("valid");
+        response.Results[0].Status!.TlsStatus.ShouldBe("valid");
         response.Results[0].SubaccountId.ShouldBe(2);
     }
 
@@ -267,7 +267,7 @@ public class SendingRequestTest
         var response = (await AbTestingExtensions.UpdateAbTestDraft("ab-1", new UpdateAbTest()).RunUnsafeAsync(env)).RightValue();
 
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/ab-test/draft/ab-1");
-        response.Results.Id.ShouldBe("ab-1");
+        response.Results!.Id.ShouldBe("ab-1");
     }
 
     // Recipient lists and validation
@@ -376,8 +376,8 @@ public class SendingRequestTest
 
         handler.LastRequest.Method.ShouldBe(HttpMethod.Put);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/suppression-list/a%40example.com");
-        handler.LastRequest.Body.ShouldContain("\"type\": \"transactional\"");
-        handler.LastRequest.Body.ShouldNotContain("recipient");
+        handler.LastRequest.Body!.ShouldContain("\"type\": \"transactional\"");
+        handler.LastRequest.Body!.ShouldNotContain("recipient");
     }
 
     [Fact]
@@ -435,7 +435,7 @@ public class SendingRequestTest
         await SnippetExtensions.UpdateSnippet("footer", new UpdateSnippet { Name = "Footer" }).RunUnsafeAsync(env);
 
         handler.LastRequest.PathAndQuery.ShouldBe("/api/labs/snippets/footer");
-        handler.LastRequest.Body.ShouldNotContain("shared_with_subaccounts");
+        handler.LastRequest.Body!.ShouldNotContain("shared_with_subaccounts");
     }
 
     private static TransmissionRequest Transmission() =>

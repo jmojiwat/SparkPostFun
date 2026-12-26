@@ -177,7 +177,7 @@ public class ClientResponseTest
         response.IsSuccessStatusCode.ShouldBeTrue();
         handler.LastRequest.Headers["X-MSYS-SUBACCOUNT"].ShouldBe("7");
         handler.LastRequest.ContentType.ShouldBe("application/json");
-        handler.LastRequest.Body.ShouldContain("\"enabled\": true");
+        handler.LastRequest.Body!.ShouldContain("\"enabled\": true");
     }
 
     [Fact]
@@ -220,9 +220,9 @@ public class ClientResponseTest
     {
         var (env, _) = Stub.Environment();
 
-        var sendingDomainsEff = SendingDomainExtensions.ListSendingDomains(null);
-        var eventsEff = EventsExtensions.SearchMessageEvents(null);
-        var transmissionEff = TransmissionExtensions.CreateTransmission(null);
+        var sendingDomainsEff = SendingDomainExtensions.ListSendingDomains(null!);
+        var eventsEff = EventsExtensions.SearchMessageEvents(null!);
+        var transmissionEff = TransmissionExtensions.CreateTransmission(null!);
 
         (await sendingDomainsEff.RunAsync(env)).IsFail.ShouldBeTrue();
         (await eventsEff.RunAsync(env)).IsFail.ShouldBeTrue();

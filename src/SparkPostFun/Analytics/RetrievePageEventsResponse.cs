@@ -4,6 +4,6 @@ namespace SparkPostFun.Analytics
     {
         public object Results { get; init; } = new();
         public int TotalCount { get; set; }
-        public Links Links { get; set; }
+        public Links? Links { get; set; }
     }
 }

@@ -9,7 +9,7 @@ namespace SparkPostFun.Sending
 
     public record CheckTrackingDomainCertificateResponseResult
     {
-        public string Domain { get; init; }
+        public string? Domain { get; init; }
 
         // SparkPost returns this field in camelCase.
         [JsonPropertyName("supportsManagedCertificate")]
@@ -23,6 +23,6 @@ namespace SparkPostFun.Sending
 
     public record EnableTrackingDomainCertificateResponseResult
     {
-        public string Message { get; init; }
+        public string? Message { get; init; }
     }
 }

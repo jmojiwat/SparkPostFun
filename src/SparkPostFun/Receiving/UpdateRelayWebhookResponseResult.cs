@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Receiving
+namespace SparkPostFun.Receiving
 {
     public record UpdateRelayWebhookResponseResult
     {
-        public string Id { get; init; }
+        public string? Id { get; init; }
     }
 }

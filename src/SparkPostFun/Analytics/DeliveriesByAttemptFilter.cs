@@ -6,8 +6,8 @@ namespace SparkPostFun.Analytics
     public record DeliveriesByAttemptFilter
     {
         public DateTime? To { get; init; }
-        public string Delimiter { get; init; }
-        public string QueryFilters { get; init; }
+        public string? Delimiter { get; init; }
+        public string? QueryFilters { get; init; }
         public IList<string> Domains { get; init; } = new List<string>();
         public IList<string> Campaigns { get; init; } = new List<string>();
         public IList<string> MailboxProviders { get; init; } = new List<string>();
@@ -19,6 +19,6 @@ namespace SparkPostFun.Analytics
         public IList<string> Bindings { get; init; } = new List<string>();
         public IList<string> BindingGroups { get; init; } = new List<string>();
         public IList<string> Subaccounts { get; init; } = new List<string>();
-        public string Timezone { get; init; } = "UTC";
+        public string? Timezone { get; init; } = "UTC";
     }
 }

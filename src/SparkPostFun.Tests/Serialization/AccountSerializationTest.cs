@@ -206,43 +206,43 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<RetrieveAccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             response!.Results.CustomerId.ShouldBe(102938);
-            response.Results.CompanyName.ShouldBe("Example Inc");
-            response.Results.CountryCode.ShouldBe("US");
-            response.Results.AnniversaryDate.ShouldBe(new DateTime(2019, 1, 11, 8, 0, 0));
-            response.Results.Created.ShouldBe(new DateTime(2018, 1, 11, 8, 0, 0));
-            response.Results.Updated.ShouldBe(new DateTime(2018, 2, 11, 8, 0, 0));
-            response.Results.Status.ShouldBe("active");
-            response.Results.TwoFactorAuthenticationRequired.ShouldBe(false);
-            response.Results.StatusUpdated.ShouldBe(new DateTime(2018, 12, 21, 13, 21, 41, 442));
-            response.Results.StatusReasonCategory.ShouldBeEmpty();
+            response!.Results.CompanyName.ShouldBe("Example Inc");
+            response!.Results.CountryCode.ShouldBe("US");
+            response!.Results.AnniversaryDate.ShouldBe(new DateTime(2019, 1, 11, 8, 0, 0));
+            response!.Results.Created.ShouldBe(new DateTime(2018, 1, 11, 8, 0, 0));
+            response!.Results.Updated.ShouldBe(new DateTime(2018, 2, 11, 8, 0, 0));
+            response!.Results.Status.ShouldBe("active");
+            response!.Results.TwoFactorAuthenticationRequired.ShouldBe(false);
+            response!.Results.StatusUpdated.ShouldBe(new DateTime(2018, 12, 21, 13, 21, 41, 442));
+            response!.Results.StatusReasonCategory.ShouldBeEmpty();
             
-            response.Results.Subscription.Code.ShouldBe("150K-0817");
-            response.Results.Subscription.Name.ShouldBe("150K");
-            response.Results.Subscription.PlanVolume.ShouldBe(150000);
-            response.Results.Subscription.SelfServe.ShouldBe(true);
-            response.Results.Subscription.Type.ShouldBe("manual");
+            response!.Results.Subscription!.Code.ShouldBe("150K-0817");
+            response!.Results.Subscription.Name.ShouldBe("150K");
+            response!.Results.Subscription.PlanVolume.ShouldBe(150000);
+            response!.Results.Subscription.SelfServe.ShouldBe(true);
+            response!.Results.Subscription.Type.ShouldBe("manual");
             
-            response.Results.Support.Online.ShouldBe(true);
-            response.Results.Support.Phone.ShouldBe(false);
+            response!.Results.Support!.Online.ShouldBe(true);
+            response!.Results.Support.Phone.ShouldBe(false);
             
-            response.Results.PendingSubscription.Code.ShouldBe("2.5M-0817");
-            response.Results.PendingSubscription.Name.ShouldBe("2.5M");
-            response.Results.PendingSubscription.EffectiveDate.ShouldBe(new DateTime(2017, 4, 11, 0, 0, 0));
+            response!.Results.PendingSubscription!.Code.ShouldBe("2.5M-0817");
+            response!.Results.PendingSubscription.Name.ShouldBe("2.5M");
+            response!.Results.PendingSubscription.EffectiveDate.ShouldBe(new DateTime(2017, 4, 11, 0, 0, 0));
 
-            response.Results.Options.SmtpTrackingDefault.ShouldBe(false);
+            response!.Results.Options!.SmtpTrackingDefault.ShouldBe(false);
             
-            response.Results.Usage.Timestamp.ShouldBe(new DateTime(2016, 3, 17, 5, 19, 0, 932));
-            response.Results.Usage.Day.Used.ShouldBe(22003);
-            response.Results.Usage.Day.Limit.ShouldBe(50000);
-            response.Results.Usage.Day.Start.ShouldBe(new DateTime(2016, 3, 16, 5, 30, 0, 932));
-            response.Results.Usage.Day.End.ShouldBe(new DateTime(2016, 3, 17, 5, 30, 0, 932));
-            response.Results.Usage.Month.Used.ShouldBe(122596);
-            response.Results.Usage.Month.Limit.ShouldBe(1500000);
-            response.Results.Usage.Month.Start.ShouldBe(new DateTime(2018, 3, 11, 8, 0, 0));
-            response.Results.Usage.Month.End.ShouldBe(new DateTime(2016, 4, 11, 8, 0, 0));
+            response!.Results.Usage!.Timestamp.ShouldBe(new DateTime(2016, 3, 17, 5, 19, 0, 932));
+            response!.Results.Usage.Day!.Used.ShouldBe(22003);
+            response!.Results.Usage.Day.Limit.ShouldBe(50000);
+            response!.Results.Usage.Day.Start.ShouldBe(new DateTime(2016, 3, 16, 5, 30, 0, 932));
+            response!.Results.Usage.Day.End.ShouldBe(new DateTime(2016, 3, 17, 5, 30, 0, 932));
+            response!.Results.Usage.Month!.Used.ShouldBe(122596);
+            response!.Results.Usage.Month.Limit.ShouldBe(1500000);
+            response!.Results.Usage.Month.Start.ShouldBe(new DateTime(2018, 3, 11, 8, 0, 0));
+            response!.Results.Usage.Month.End.ShouldBe(new DateTime(2016, 4, 11, 8, 0, 0));
             
-            response.Results.Usage.Sandbox.Used.ShouldBe(3);
-            response.Results.Usage.Sandbox.Limit.ShouldBe(5);
+            response!.Results.Usage.Sandbox!.Used.ShouldBe(3);
+            response!.Results.Usage.Sandbox.Limit.ShouldBe(5);
         }
 
         [Fact]

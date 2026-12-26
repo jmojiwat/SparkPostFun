@@ -1,4 +1,4 @@
-﻿namespace SparkPostFun.Sending
+namespace SparkPostFun.Sending
 {
     public record SendingDomainStatus
     {
@@ -9,7 +9,7 @@
         public AbuseAtStatus? AbuseAtStatus { get; init; }
         public PostmasterAtStatus? PostmasterAtStatus { get; init; }
         public VerificationMailboxStatus? VerificationMailboxStatus { get; init; }
-        public string VerificationMailbox { get; init; }
+        public string? VerificationMailbox { get; init; }
         public ComplianceStatus? ComplianceStatus { get; init; }
     }
 }

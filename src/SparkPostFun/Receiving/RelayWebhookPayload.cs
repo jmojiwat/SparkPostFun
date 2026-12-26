@@ -1,18 +1,18 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace SparkPostFun.Receiving
 {
     public record RelayWebhookPayload
     {
-        public RelayWebhookPayloadContent Content { get; init; }
-        public string FriendlyFrom { get; init; }
+        public RelayWebhookPayloadContent? Content { get; init; }
+        public string? FriendlyFrom { get; init; }
         [JsonPropertyName("msg_from")]
-        public string MessageFrom { get; init; }
+        public string? MessageFrom { get; init; }
         [JsonPropertyName("rcpt_to")]
-        public string ReceiptTo { get; init; }
-        public string WebhookId { get; init; }
+        public string? ReceiptTo { get; init; }
+        public string? WebhookId { get; init; }
         public string Protocol => "SMTP";
-        public string CustomerId { get; init; }
+        public string? CustomerId { get; init; }
 
     }
 }

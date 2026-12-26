@@ -6,6 +6,6 @@ namespace SparkPostFun.Accounts
     {
         public DateTime? EffectiveDate { get; init; }
         public DateTime? CreateDate { get; init; }
-        public string RequestingUser { get; init; } = null;
+        public string? RequestingUser { get; init; }
     }
 }

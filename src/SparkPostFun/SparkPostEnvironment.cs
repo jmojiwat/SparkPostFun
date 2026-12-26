@@ -2,6 +2,6 @@ namespace SparkPostFun;
 
 public record SparkPostEnvironment
 {
-    public Client Client { get; init; }
-    public string Version { get; init; }
+    public required Client Client { get; init; }
+    public required string Version { get; init; }
 }

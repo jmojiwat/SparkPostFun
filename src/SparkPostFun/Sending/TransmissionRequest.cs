@@ -80,15 +80,15 @@ namespace SparkPostFun.Sending
             Content = content;
         }
 
-        public string Name { get; init; }
-        public TransmissionOptions Options { get; init; }
+        public string? Name { get; init; }
+        public TransmissionOptions? Options { get; init; }
         public object Recipients { get; init; }
         public object Content { get; init; }
-        public string CampaignId { get; init; }
-        public string Description { get; init; }
+        public string? CampaignId { get; init; }
+        public string? Description { get; init; }
         public IDictionary<string, object> Metadata { get; init; } = new Dictionary<string, object>();
         public IDictionary<string, object> SubstitutionData { get; init; } = new Dictionary<string, object>();
-        public string ReturnPath { get; init; }
+        public string? ReturnPath { get; init; }
 
         internal static IList<Recipient> ToRecipientList(Recipient recipient)
         {

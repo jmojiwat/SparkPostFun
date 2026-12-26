@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Sending
+namespace SparkPostFun.Sending
 {
     public record CancelAbTestResponse
     {
-        public CancelAbTestResponseResult Results { get; init; }
+        public CancelAbTestResponseResult? Results { get; init; }
     }
 }

@@ -15,7 +15,7 @@ namespace SparkPostFun.Sending
         public bool? Sandbox { get; init; }
         public bool? SkipSuppression { get; init; }
 
-        public string IpPool { get; init; }
+        public string? IpPool { get; init; }
         public bool? InlineCss { get; init; }
         public bool? PerformSubstitutions { get; init; }
     }

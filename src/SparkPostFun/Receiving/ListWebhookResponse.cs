@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace SparkPostFun.Receiving
 {
     public record ListWebhookResponse
     {
-        public IList<RelayWebhook> Results { get; init; }
+        public IList<RelayWebhook>? Results { get; init; }
     }
 }

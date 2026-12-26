@@ -177,9 +177,9 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<CreateSubaccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             response!.Results.SubaccountId.ShouldBe(888);
-            response.Results.Key.ShouldBe("cf806c8c472562ab98ad5acac1d1b06cbd1fb438");
-            response.Results.Label.ShouldBe("API Key for Sparkle Ponies Subaccount");
-            response.Results.ShortKey.ShouldBe("cf80");
+            response!.Results.Key.ShouldBe("cf806c8c472562ab98ad5acac1d1b06cbd1fb438");
+            response!.Results.Label.ShouldBe("API Key for Sparkle Ponies Subaccount");
+            response!.Results.ShortKey.ShouldBe("cf80");
 
         }
 
@@ -205,11 +205,11 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<RetrieveSubaccountResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             response!.Results.Id.ShouldBe(123);
-            response.Results.Name.ShouldBe("Joes Garage");
-            response.Results.Status.ShouldBe(SubaccountStatus.Active);
-            response.Results.ComplianceStatus.ShouldBe("active");
-            response.Results.IpPool.ShouldBe("assigned_ip_pool");
-            response.Results.Options.Deliverability.ShouldBe(false);
+            response!.Results.Name.ShouldBe("Joes Garage");
+            response!.Results.Status.ShouldBe(SubaccountStatus.Active);
+            response!.Results.ComplianceStatus.ShouldBe("active");
+            response!.Results.IpPool.ShouldBe("assigned_ip_pool");
+            response!.Results.Options!.Deliverability.ShouldBe(false);
         }
 
         [Fact]
@@ -268,19 +268,19 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<ListSubaccountsResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             response!.Results[0].Id.ShouldBe(123);
-            response.Results[0].Name.ShouldBe("Joe's Garage");
-            response.Results[0].Status.ShouldBe(SubaccountStatus.Active);
-            response.Results[0].Options.Deliverability.ShouldBe(true);
+            response!.Results[0].Name.ShouldBe("Joe's Garage");
+            response!.Results[0].Status.ShouldBe(SubaccountStatus.Active);
+            response!.Results[0].Options!.Deliverability.ShouldBe(true);
 
-            response.Results[1].Id.ShouldBe(456);
-            response.Results[1].Name.ShouldBe("SharkPost");
-            response.Results[1].Status.ShouldBe(SubaccountStatus.Active);
-            response.Results[1].Options.Deliverability.ShouldBe(true);
+            response!.Results[1].Id.ShouldBe(456);
+            response!.Results[1].Name.ShouldBe("SharkPost");
+            response!.Results[1].Status.ShouldBe(SubaccountStatus.Active);
+            response!.Results[1].Options!.Deliverability.ShouldBe(true);
 
-            response.Results[2].Id.ShouldBe(789);
-            response.Results[2].Name.ShouldBe("Dev Avocado");
-            response.Results[2].Status.ShouldBe(SubaccountStatus.Suspended);
-            response.Results[2].Options.Deliverability.ShouldBe(true);
+            response!.Results[2].Id.ShouldBe(789);
+            response!.Results[2].Name.ShouldBe("Dev Avocado");
+            response!.Results[2].Status.ShouldBe(SubaccountStatus.Suspended);
+            response!.Results[2].Options!.Deliverability.ShouldBe(true);
         }
 
         [Fact]

@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Sending
+namespace SparkPostFun.Sending
 {
     public record CreateOrUpdateSuppressionRecipient(string Recipient, SuppressionType Type)
     {
-        public string Description { get; init; }
+        public string? Description { get; init; }
     }
 }

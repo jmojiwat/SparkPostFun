@@ -121,9 +121,9 @@ namespace SparkPostFun.Sending
             {
                 SenderAddress sender => sender,
                 string email => new SenderAddress(email),
-                JsonElement { ValueKind: JsonValueKind.String } element => new SenderAddress(element.GetString()),
+                JsonElement { ValueKind: JsonValueKind.String } element => new SenderAddress(element.GetString() ?? string.Empty),
                 JsonElement { ValueKind: JsonValueKind.Object } element => new SenderAddress(
-                    element.TryGetProperty("email", out var email) ? email.GetString() : string.Empty)
+                    element.TryGetProperty("email", out var email) ? email.GetString() ?? string.Empty : string.Empty)
                 {
                     Name = element.TryGetProperty("name", out var name) ? name.GetString() : null
                 },

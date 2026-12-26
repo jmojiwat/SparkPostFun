@@ -6,6 +6,6 @@ namespace SparkPostFun.Sending
     {
         public DateTimeOffset? IssuedAt { get; init; }
         public DateTimeOffset? ExpiresAt { get; init; }
-        public string ErrorCode { get; init; }
+        public string? ErrorCode { get; init; }
     }
 }

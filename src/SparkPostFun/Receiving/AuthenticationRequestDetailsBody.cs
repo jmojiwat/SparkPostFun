@@ -1,8 +1,8 @@
-﻿namespace SparkPostFun.Receiving
+namespace SparkPostFun.Receiving
 {
     public record AuthenticationRequestDetailsBody
     {
-        public string ClientId { get; init; }
-        public string ClientSecret { get; init; }
+        public string? ClientId { get; init; }
+        public string? ClientSecret { get; init; }
     }
 }

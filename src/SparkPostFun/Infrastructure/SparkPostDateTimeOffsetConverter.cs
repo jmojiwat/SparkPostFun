@@ -13,8 +13,11 @@ public sealed class SparkPostDateTimeOffsetConverter : JsonConverter<DateTimeOff
 {
     private const string Format = "yyyy-MM-ddTHH:mm:sszzz";
 
-    public override DateTimeOffset Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        DateTimeOffset.Parse(reader.GetString()!, CultureInfo.InvariantCulture);
+    public override DateTimeOffset Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        var value = reader.GetString() ?? throw new JsonException("Expected a non-null DateTimeOffset string.");
+        return DateTimeOffset.Parse(value, CultureInfo.InvariantCulture);
+    }
 
     public override void Write(Utf8JsonWriter writer, DateTimeOffset value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.ToString(Format, CultureInfo.InvariantCulture));

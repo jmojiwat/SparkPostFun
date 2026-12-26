@@ -189,7 +189,7 @@ namespace SparkPostFun.Tests.Serialization
 
             response.ShouldNotBeNull();
             response.Count.ShouldBe(1);
-            response[0].Msys.RelayMessage.ShouldBeEquivalentTo(relayWebhookPayload);
+            response[0].Msys!.RelayMessage.ShouldBeEquivalentTo(relayWebhookPayload);
         }
 
         [Fact]
@@ -341,8 +341,8 @@ namespace SparkPostFun.Tests.Serialization
             var response = JsonSerializer.Deserialize<ValidateRelayWebhookResponse>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
             response!.Results.Message.ShouldBe("Test POST to endpoint succeeded");
-            response.Results.Response.Status.ShouldBe(200);
-            response.Results.Response.Headers["Content-Type"].ShouldBe("text/plain");
+            response.Results.Response!.Status.ShouldBe(200);
+            response.Results.Response.Headers!["Content-Type"].ShouldBe("text/plain");
             response.Results.Response.Body.ShouldBe("OK");
         }
     }

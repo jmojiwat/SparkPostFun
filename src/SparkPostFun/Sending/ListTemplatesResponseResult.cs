@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 using System.Text.Json.Serialization;
 
 namespace SparkPostFun.Sending
 {
     public record ListTemplatesResponseResult
     {
-        public string Id { get; init; }
-        public string Name { get; init; }
+        public string? Id { get; init; }
+        public string? Name { get; init; }
         public bool Published { get; init; }
-        public string Description { get; init; }
+        public string? Description { get; init; }
         public bool HasDraft { get; init; }
         public bool HasPublished { get; init; }
         public DateTimeOffset? LastUse { get; init; }

@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SparkPostFun.Sending
 {
     public record ListAbTestResponseResult
     {
-        public string Id { get; init; }
-        public string Name { get; init; }
-        public AbTestingTemplate DefaultTemplate { get; init; }
+        public string? Id { get; init; }
+        public string? Name { get; init; }
+        public AbTestingTemplate? DefaultTemplate { get; init; }
         public IList<AbTestingTemplate> Variants { get; init; } = new List<AbTestingTemplate>();
 
         public Metric Metric { get; init; }

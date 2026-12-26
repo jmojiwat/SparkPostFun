@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Sending
+namespace SparkPostFun.Sending
 {
     public record CreateTemplateResponseResult
     {
-        public string Id { get; init; }
+        public string? Id { get; init; }
     }
 }

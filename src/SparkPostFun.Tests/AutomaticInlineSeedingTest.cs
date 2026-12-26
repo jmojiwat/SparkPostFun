@@ -52,7 +52,7 @@ public class AutomaticInlineSeedingTest
                     .AddUserSecrets(Assembly.GetExecutingAssembly())
                     .Build();
 
-                var apiKey = configuration.GetSection("SparkPost:ApiKey").Value;
+                var apiKey = configuration.GetSection("SparkPost:ApiKey").Value ?? string.Empty;
                 var httpClient = new HttpClient();
                 var env = SparkPostEnvironmentExtension.InitializeEnvironment(httpClient, apiKey);
                 return env;

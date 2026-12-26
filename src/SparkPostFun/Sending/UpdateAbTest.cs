@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using SparkPostFun.Infrastructure;
@@ -7,8 +7,8 @@ namespace SparkPostFun.Sending
 {
     public record UpdateAbTest
     {
-        public string Name { get; init; }
-        public AbTestingTemplate DefaultTemplate { get; init; }
+        public string? Name { get; init; }
+        public AbTestingTemplate? DefaultTemplate { get; init; }
         public IList<AbTestingTemplate> Variants { get; init; } = new List<AbTestingTemplate>();
         public Metric? Metric { get; init; }
         public AudienceSelection? AudienceSelection { get; init; }

@@ -260,7 +260,7 @@ public static class TransmissionExtensions
         return content;
     }
 
-    private static Recipient ToCcOrBccTransmissionRecipient(string primaryEmail, Recipient recipient)
+    private static Recipient ToCcOrBccTransmissionRecipient(string? primaryEmail, Recipient recipient)
     {
         return recipient with
         {

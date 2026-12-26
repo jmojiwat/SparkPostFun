@@ -113,7 +113,7 @@ namespace SparkPostFun
                 ? string.Empty
                 : await message.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 
-        private static T TryDeserialize<T>(string body) where T : class
+        private static T? TryDeserialize<T>(string body) where T : class
         {
             if (string.IsNullOrWhiteSpace(body)) return null;
 

@@ -72,7 +72,7 @@ public class SendingFixesSerializationTest
         headers.Count.ShouldBe(1);
         headers.ContainsKey("CC").ShouldBeFalse();
         var sentContent = (InlineContent)request.Content;
-        sentContent.Headers["CC"].ShouldBe("cc@example.com");
+        sentContent.Headers!["CC"].ShouldBe("cc@example.com");
         sentContent.Headers["X-Custom"].ShouldBe("1");
     }
 
@@ -91,7 +91,7 @@ public class SendingFixesSerializationTest
 
         var request = TransmissionExtensions.HandleCcAndBccRecipients(new TransmissionRequest(recipients, content));
 
-        ((InlineContent)request.Content).Headers["CC"].ShouldBe("Someone <cc@example.com>");
+        ((InlineContent)request.Content).Headers!["CC"].ShouldBe("Someone <cc@example.com>");
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class SendingFixesSerializationTest
     {
         var content = JsonSerializer.Deserialize<TemplateContent>("""{ "from": "a@example.com" }""", Options);
 
-        TemplateExtensions.ParseTemplateContentFrom(content).Email.ShouldBe("a@example.com");
+        TemplateExtensions.ParseTemplateContentFrom(content!).Email.ShouldBe("a@example.com");
     }
 
     [Theory]

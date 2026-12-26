@@ -189,8 +189,8 @@ namespace SparkPostFun.Tests.Serialization
             response.Results.ReplyTo.ShouldBe("Summer deals <summer_deals@company.example>");
             response.Results.Text.ShouldBe("Check out these deals Natalie!");
             response.Results.Html.ShouldBe("<b>Check out these deals Natalie!</b>");
-            response.Results.Headers.ShouldContainKey("X-Example-Header");
-            response.Results.Headers["X-Example-Header"].ShouldBe("Summer2018");
+            response.Results.Headers!.ShouldContainKey("X-Example-Header");
+            response.Results.Headers!["X-Example-Header"].ShouldBe("Summer2018");
         }
 
         [Fact]
@@ -271,8 +271,8 @@ namespace SparkPostFun.Tests.Serialization
             response.Results.Content.ReplyTo.ShouldBe("Summer deals <summer_deals@company.example>");
             response.Results.Content.Text.ShouldBe("Check out these deals {{name}}!");
             response.Results.Content.Html.ShouldBe("<b>Check out these deals {{name}}!</b>");
-            response.Results.Content.Headers.ShouldContainKey("X-Example-Header");
-            response.Results.Content.Headers["X-Example-Header"].ShouldBe("Summer2014");
+            response.Results.Content.Headers!.ShouldContainKey("X-Example-Header");
+            response.Results.Content.Headers!["X-Example-Header"].ShouldBe("Summer2014");
         }
 
         [Fact]

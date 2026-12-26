@@ -25,7 +25,7 @@ public class TemplateLanguageLiveTest
             .AddUserSecrets(Assembly.GetExecutingAssembly())
             .Build();
 
-        var apiKey = configuration.GetSection("SparkPost:ApiKey").Value;
+        var apiKey = configuration.GetSection("SparkPost:ApiKey").Value ?? string.Empty;
         return SparkPostEnvironmentExtension.InitializeEnvironment(new HttpClient(), apiKey);
     }
 

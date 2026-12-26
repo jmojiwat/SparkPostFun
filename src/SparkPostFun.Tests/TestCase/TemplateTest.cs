@@ -13,7 +13,7 @@ namespace SparkPostFun.Tests.TestCase
         private class Order
         {
             public int OrderId { get; set; }
-            public string Desc { get; set; }
+            public string? Desc { get; set; }
             public int Total { get; set; }
         }
 

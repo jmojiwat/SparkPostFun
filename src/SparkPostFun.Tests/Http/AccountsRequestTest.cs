@@ -40,7 +40,7 @@ public class AccountsRequestTest
 
         handler.LastRequest.Method.ShouldBe(HttpMethod.Put);
         handler.LastRequest.PathAndQuery.ShouldBe("/api/v1/account/42");
-        handler.LastRequest.Body.ShouldContain("\"company_name\": \"Acme\"");
+        handler.LastRequest.Body!.ShouldContain("\"company_name\": \"Acme\"");
     }
 
     [Fact]

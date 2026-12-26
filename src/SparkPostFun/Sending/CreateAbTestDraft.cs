@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Sending
+namespace SparkPostFun.Sending
 {
     public record CreateAbTestDraft(string Name, AbTestingTemplate DefaultTemplate)
     {
-        public string Id { get; init; }
+        public string? Id { get; init; }
     }
 }

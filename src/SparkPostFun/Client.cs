@@ -72,7 +72,7 @@ namespace SparkPostFun
             httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", apiKey);
         }
 
-        private Task<HttpResponseMessage> Send(HttpMethod method, string requestUri, HttpContent content, Option<int> subaccountId, CancellationToken cancellationToken)
+        private Task<HttpResponseMessage> Send(HttpMethod method, string requestUri, HttpContent? content, Option<int> subaccountId, CancellationToken cancellationToken)
         {
             var request = new HttpRequestMessage(method, new Uri(requestUri, UriKind.Relative))
             {

@@ -1,7 +1,7 @@
-﻿namespace SparkPostFun.Receiving
+namespace SparkPostFun.Receiving
 {
     public record ListInboundDomainsResponseResult
     {
-        public string Domain { get; init; }
+        public string? Domain { get; init; }
     }
 }
