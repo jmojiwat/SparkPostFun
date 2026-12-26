@@ -11,7 +11,7 @@ public static class AutomaticInlineSeedingExtensions
         GetSeedConfig()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
-            env => env.Client.Get<SeedConfigResponse>(($"/api/{env.Version}/inline-seeds/config"))
+            (envIO, env) => env.Client.Get<SeedConfigResponse>(($"/api/{env.Version}/inline-seeds/config"), envIO.Token)
             );
     }
     
@@ -19,8 +19,8 @@ public static class AutomaticInlineSeedingExtensions
         CreateSeedConfig(SeedConfig request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
-            env => env.Client.Post(($"/api/{env.Version}/inline-seeds/config"), request)
-                .MapAsync(ToResponse<SeedConfigResponse>)
+            (envIO, env) => env.Client.Post(($"/api/{env.Version}/inline-seeds/config"), request, envIO.Token)
+                .MapAsync(msg => ToResponse<SeedConfigResponse>(msg, envIO.Token))
             );
     }
 
@@ -28,8 +28,8 @@ public static class AutomaticInlineSeedingExtensions
         UpdateSeedConfig(string id, SeedConfig request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
-            env => env.Client.Put(($"/api/{env.Version}/inline-seeds/config"), request)
-                .MapAsync(ToResponse<SeedConfigResponse>)
+            (envIO, env) => env.Client.Put(($"/api/{env.Version}/inline-seeds/config"), request, envIO.Token)
+                .MapAsync(msg => ToResponse<SeedConfigResponse>(msg, envIO.Token))
             );
     }
 
@@ -37,7 +37,7 @@ public static class AutomaticInlineSeedingExtensions
         ListActiveCampaigns()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>(
-            env => env.Client.Get<ListActiveCampaignsResponse>(($"/api/{env.Version}/inline-seeds/status"))
+            (envIO, env) => env.Client.Get<ListActiveCampaignsResponse>(($"/api/{env.Version}/inline-seeds/status"), envIO.Token)
             );
     }
 
@@ -45,7 +45,7 @@ public static class AutomaticInlineSeedingExtensions
         ListActiveCampaigns(int subaccountId)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>(
-            env => env.Client.GetWithSubaccount<ListActiveCampaignsResponse>(($"/api/{env.Version}/inline-seeds/status"), subaccountId)
+            (envIO, env) => env.Client.GetWithSubaccount<ListActiveCampaignsResponse>(($"/api/{env.Version}/inline-seeds/status"), subaccountId, envIO.Token)
             );
     }
 
@@ -53,7 +53,7 @@ public static class AutomaticInlineSeedingExtensions
         CheckCampaignStatus(string id, string sendingDomain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CheckCampainStatusResponse>>(
-            env => env.Client.Get<CheckCampainStatusResponse>(($"/api/{env.Version}/inline-seeds/status?id={id}&sending_domain={sendingDomain}"))
+            (envIO, env) => env.Client.Get<CheckCampainStatusResponse>(($"/api/{env.Version}/inline-seeds/status?id={id}&sending_domain={sendingDomain}"), envIO.Token)
             );
     }
 
@@ -61,7 +61,7 @@ public static class AutomaticInlineSeedingExtensions
         GetOptions()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedOptionsResponse>>(
-            env => env.Client.Get<SeedOptionsResponse>(($"/api/{env.Version}/inline-seeds/options"))
+            (envIO, env) => env.Client.Get<SeedOptionsResponse>(($"/api/{env.Version}/inline-seeds/options"), envIO.Token)
             );
     }
 
@@ -69,28 +69,32 @@ public static class AutomaticInlineSeedingExtensions
         GetSubaccountOptions(int subaccountId)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SubaccountSeedOptionsResponse>>(
-            env => env.Client.GetWithSubaccount<SubaccountSeedOptionsResponse>(($"/api/{env.Version}/inline-seeds/options"), subaccountId)
+            (envIO, env) => env.Client.GetWithSubaccount<SubaccountSeedOptionsResponse>(($"/api/{env.Version}/inline-seeds/options"), subaccountId, envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> 
         UpdateOptions(bool enabled)
     {
-        var request = new UpdateOptions { Enabled = enabled };
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Put(($"/api/{env.Version}/inline-seeds/options"), request)
-                .MapAsync(ToResponse<Unit>)
-            );
+            (envIO, env) =>
+            {
+                var request = new UpdateOptions { Enabled = enabled };
+                return env.Client.Put(($"/api/{env.Version}/inline-seeds/options"), request, envIO.Token)
+                    .MapAsync(msg => ToResponse<Unit>(msg, envIO.Token));
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>>
         UpdateSubaccountOptions(bool enabled, int subaccountId)
     {
-        var request = new UpdateOptions { Enabled = enabled };
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.PutWithSubaccount(($"/api/{env.Version}/inline-seeds/options"), request, subaccountId)
-                .MapAsync(ToResponse<Unit>)
-            );
+            (envIO, env) =>
+            {
+                var request = new UpdateOptions { Enabled = enabled };
+                return env.Client.PutWithSubaccount(($"/api/{env.Version}/inline-seeds/options"), request, subaccountId, envIO.Token)
+                    .MapAsync(msg => ToResponse<Unit>(msg, envIO.Token));
+            });
     }
 
 }

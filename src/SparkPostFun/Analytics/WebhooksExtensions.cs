@@ -12,8 +12,8 @@ public static class WebhooksExtensions
         CreateWebhook(CreateWebhook request)
     {
         return Eff.lift<SparkPostEnvironment, Either<CreateWebhookErrorResponse, CreateWebhookResponse>>(
-            env => env.Client.Post(($"/api/{env.Version}/webhooks"), request)
-                .MapAsync(ToResponse<CreateWebhookErrorResponse, CreateWebhookResponse>)
+            (envIO, env) => env.Client.Post(($"/api/{env.Version}/webhooks"), request, envIO.Token)
+                .MapAsync(msg => ToResponse<CreateWebhookErrorResponse, CreateWebhookResponse>(msg, envIO.Token))
             );
     }
 
@@ -39,7 +39,7 @@ select env.Client.Get<RetrieveWebhookResponse>(requestUrl);
         RetrieveBatchStatusInformation(Guid id)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveBatchStatusInformationResponse>>(
-            env => env.Client.Get<RetrieveBatchStatusInformationResponse>(($"/api/{env.Version}/webhooks/{id}/batch-status"))
+            (envIO, env) => env.Client.Get<RetrieveBatchStatusInformationResponse>(($"/api/{env.Version}/webhooks/{id}/batch-status"), envIO.Token)
             );
     }
 
@@ -47,7 +47,7 @@ select env.Client.Get<RetrieveWebhookResponse>(requestUrl);
         RetrieveBatchStatusInformation(Guid id, int limit)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveBatchStatusInformationResponse>>(
-            env => env.Client.Get<RetrieveBatchStatusInformationResponse>(($"/api/{env.Version}/webhooks/{id}/batch-status?limit={limit}"))
+            (envIO, env) => env.Client.Get<RetrieveBatchStatusInformationResponse>(($"/api/{env.Version}/webhooks/{id}/batch-status?limit={limit}"), envIO.Token)
             );
     }
 
@@ -55,22 +55,22 @@ select env.Client.Get<RetrieveWebhookResponse>(requestUrl);
         Guid id, UpdateWebhookRequest request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateWebhookResponse>>(
-            env => env.Client.Put(($"/api/{env.Version}/webhooks/{id}"), request)
-                .MapAsync(ToResponse<UpdateWebhookResponse>)
+            (envIO, env) => env.Client.Put(($"/api/{env.Version}/webhooks/{id}"), request, envIO.Token)
+                .MapAsync(msg => ToResponse<UpdateWebhookResponse>(msg, envIO.Token))
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteWebhook(Guid id)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete(($"/api/{env.Version}/webhooks/{id}"))
+            (envIO, env) => env.Client.Delete(($"/api/{env.Version}/webhooks/{id}"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListWebhooksResponse>> ListWebhooks()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListWebhooksResponse>>(
-            env => env.Client.Get<ListWebhooksResponse>(($"/api/{env.Version}/webhooks"))
+            (envIO, env) => env.Client.Get<ListWebhooksResponse>(($"/api/{env.Version}/webhooks"), envIO.Token)
             );
     }
 
@@ -78,7 +78,7 @@ select env.Client.Get<RetrieveWebhookResponse>(requestUrl);
         string timezone)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListWebhooksResponse>>(
-            env => env.Client.Get<ListWebhooksResponse>(($"/api/{env.Version}/webhooks?timezone={timezone}"))
+            (envIO, env) => env.Client.Get<ListWebhooksResponse>(($"/api/{env.Version}/webhooks?timezone={timezone}"), envIO.Token)
             );
     }
 }

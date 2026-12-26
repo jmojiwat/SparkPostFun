@@ -10,8 +10,8 @@ public static class SuppressionListExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, BulkCreateOrUpdateSuppressionsResponse>> BulkCreateOrUpdateSuppressions(BulkCreateOrUpdateSuppressions request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BulkCreateOrUpdateSuppressionsResponse>>(
-            env => env.Client.Put($"/api/{env.Version}/suppression-list", request)
-                .MapAsync(ToResponse<BulkCreateOrUpdateSuppressionsResponse>)
+            (envIO, env) => env.Client.Put($"/api/{env.Version}/suppression-list", request, envIO.Token)
+                .MapAsync(msg => ToResponse<BulkCreateOrUpdateSuppressionsResponse>(msg, envIO.Token))
         );
     }
 
@@ -19,8 +19,8 @@ public static class SuppressionListExtensions
         CreateOrUpdateSuppression request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateOrUpdateSuppressionResponse>>(
-            env => env.Client.Put(RecipientPath(env, recipient), request)
-                .MapAsync(ToResponse<CreateOrUpdateSuppressionResponse>)
+            (envIO, env) => env.Client.Put(RecipientPath(env, recipient), request, envIO.Token)
+                .MapAsync(msg => ToResponse<CreateOrUpdateSuppressionResponse>(msg, envIO.Token))
         );
     }
 
@@ -34,7 +34,7 @@ public static class SuppressionListExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteSuppression(string recipient)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete(RecipientPath(env, recipient))
+            (envIO, env) => env.Client.Delete(RecipientPath(env, recipient), envIO.Token)
         );
     }
 
@@ -42,7 +42,7 @@ public static class SuppressionListExtensions
         DeleteSuppression request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete(RecipientPath(env, recipient), request)
+            (envIO, env) => env.Client.Delete(RecipientPath(env, recipient), request, envIO.Token)
         );
     }
 
@@ -52,11 +52,12 @@ public static class SuppressionListExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient,
         RetrieveSuppressionFilter filter)
     {
-        var collection = ToQueryCollection(filter);
-
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>>(
-            env => env.Client.Get<RetrieveSuppressionResponse>(WithQueryString(RecipientPath(env, recipient), collection))
-        );
+            (envIO, env) =>
+            {
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<RetrieveSuppressionResponse>(WithQueryString(RecipientPath(env, recipient), collection), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient, int subaccountId) =>
@@ -65,27 +66,29 @@ public static class SuppressionListExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>> RetrieveSuppression(string recipient,
         RetrieveSuppressionFilter filter, int subaccountId)
     {
-        var collection = ToQueryCollection(filter);
-
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionResponse>>(
-            env => env.Client.GetWithSubaccount<RetrieveSuppressionResponse>(WithQueryString(RecipientPath(env, recipient), collection), subaccountId)
-        );
+            (envIO, env) =>
+            {
+                var collection = ToQueryCollection(filter);
+                return env.Client.GetWithSubaccount<RetrieveSuppressionResponse>(WithQueryString(RecipientPath(env, recipient), collection), subaccountId, envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionSummaryResponse>> RetrieveSuppressionSummary()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSuppressionSummaryResponse>>(
-            env => env.Client.Get<RetrieveSuppressionSummaryResponse>($"/api/{env.Version}/suppression-list/summary")
+            (envIO, env) => env.Client.Get<RetrieveSuppressionSummaryResponse>($"/api/{env.Version}/suppression-list/summary", envIO.Token)
         );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchSuppressionsResponse>> SearchSuppressions(SearchSuppressionsFilter filter)
     {
-        var collection = ToQueryCollection(filter);
-
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchSuppressionsResponse>>(
-            env => env.Client.Get<SearchSuppressionsResponse>(WithQueryString($"/api/{env.Version}/suppression-list", collection))
-        );
+            (envIO, env) =>
+            {
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<SearchSuppressionsResponse>(WithQueryString($"/api/{env.Version}/suppression-list", collection), envIO.Token);
+            });
     }
 
     private static string RecipientPath(SparkPostEnvironment env, string recipient) =>

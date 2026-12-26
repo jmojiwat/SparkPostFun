@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using LanguageExt;
 using static LanguageExt.Prelude;
 
@@ -10,8 +10,8 @@ public static class InboundDomainExtensions
         CreateInboundDomainRequest request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Post(($"/api/{env.Version}/inbound-domains"), request)
-                .MapAsync(ClientExtensions.ToResponse<Unit>)
+            (envIO, env) => env.Client.Post(($"/api/{env.Version}/inbound-domains"), request, envIO.Token)
+                .MapAsync(msg => ClientExtensions.ToResponse<Unit>(msg, envIO.Token))
             );
     }
 
@@ -19,14 +19,14 @@ public static class InboundDomainExtensions
         RetrieveInboundDomain(string domain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveInboundDomainResponse>>(
-            env => env.Client.Get<RetrieveInboundDomainResponse>(($"/api/{env.Version}/inbound-domains/{domain}"))
+            (envIO, env) => env.Client.Get<RetrieveInboundDomainResponse>(($"/api/{env.Version}/inbound-domains/{domain}"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteInboundDomain(string domain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete(($"/api/{env.Version}/inbound-domains/{domain}"))
+            (envIO, env) => env.Client.Delete(($"/api/{env.Version}/inbound-domains/{domain}"), envIO.Token)
             );
     }
 
@@ -34,7 +34,7 @@ public static class InboundDomainExtensions
         ListInboundDomains()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListInboundDomainsResponse>>(
-            env => env.Client.Get<ListInboundDomainsResponse>(($"/api/{env.Version}/inbound-domains"))
+            (envIO, env) => env.Client.Get<ListInboundDomainsResponse>(($"/api/{env.Version}/inbound-domains"), envIO.Token)
             );
     }
 }

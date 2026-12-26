@@ -10,8 +10,8 @@ public static class DataPrivacyExtensions
         AddRequestToBeForgotten(AddDataPrivacy request)
     {
         return Eff.lift<SparkPostEnvironment, Either<DataPrivacyErrorResponse, AddDataPrivacyResponse>>(
-            env => env.Client.Post(($"/api/{env.Version}/data-privacy/rtbf-request"), request)
-                .MapAsync(ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>)
+            (envIO, env) => env.Client.Post(($"/api/{env.Version}/data-privacy/rtbf-request"), request, envIO.Token)
+                .MapAsync(msg => ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>(msg, envIO.Token))
             );
     }
 
@@ -19,6 +19,6 @@ public static class DataPrivacyExtensions
     {
         var requestUrl = $"/api/{@this.Version}/data-privacy/opt-out-request";
         return @this.Post(requestUrl, request)
-            .MapAsync(ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>);
+            .MapAsync(msg => ToResponse<DataPrivacyErrorResponse, AddDataPrivacyResponse>(msg));
     }
 }

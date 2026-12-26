@@ -16,28 +16,32 @@ public static class TransmissionExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>
         CreateTransmission(TransmissionRequest request)
     {
-        var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>(
-            env => env.Client.Post(($"/api/{env.Version}/transmissions/"), requestWithParsedRecipients)
-                .MapAsync(ToResponse<CreateTransmissionResponse>)
-            );
+            (envIO, env) =>
+            {
+                var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
+                return env.Client.Post(($"/api/{env.Version}/transmissions/"), requestWithParsedRecipients, envIO.Token)
+                    .MapAsync(msg => ToResponse<CreateTransmissionResponse>(msg, envIO.Token));
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>
         CreateTransmission(TransmissionRequest request, int maximumRecipientErrors)
     {
-        var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateTransmissionResponse>>(
-            env => env.Client.Post($"/api/{env.Version}/transmissions?num_rcpt_errors={maximumRecipientErrors}", requestWithParsedRecipients)
-                .MapAsync(ToResponse<CreateTransmissionResponse>)
-            );
+            (envIO, env) =>
+            {
+                var requestWithParsedRecipients = HandleCcAndBccRecipients(request);
+                return env.Client.Post($"/api/{env.Version}/transmissions?num_rcpt_errors={maximumRecipientErrors}", requestWithParsedRecipients, envIO.Token)
+                    .MapAsync(msg => ToResponse<CreateTransmissionResponse>(msg, envIO.Token));
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>>
         DeleteScheduledTransmissionsByCampaign(string campaignId)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete($"/api/{env.Version}/transmissions?campaign_id={EscapePath(campaignId)}")
+            (envIO, env) => env.Client.Delete($"/api/{env.Version}/transmissions?campaign_id={EscapePath(campaignId)}", envIO.Token)
             );
     }
 

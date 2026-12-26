@@ -11,75 +11,83 @@ public static class EventsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, EventsDocumentationResponse>> EventsDocumentation()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EventsDocumentationResponse>>(
-            env => env.Client.Get<EventsDocumentationResponse>(($"/api/{env.Version}/events/message/documentation"))
+            (envIO, env) => env.Client.Get<EventsDocumentationResponse>(($"/api/{env.Version}/events/message/documentation"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, EventsSamplesResponse>> EventsSamples()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EventsSamplesResponse>>(
-            env => env.Client.Get<EventsSamplesResponse>(($"/api/{env.Version}/events/message/samples"))
+            (envIO, env) => env.Client.Get<EventsSamplesResponse>(($"/api/{env.Version}/events/message/samples"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, EventsSamplesResponse>> EventsSamples(string events)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EventsSamplesResponse>>(
-            env => env.Client.Get<EventsSamplesResponse>(($"/api/{env.Version}/events/message/samples?events={events}"))
+            (envIO, env) => env.Client.Get<EventsSamplesResponse>(($"/api/{env.Version}/events/message/samples?events={events}"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>> RetrievePage()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>>(
-            env => env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message"))
+            (envIO, env) => env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>> RetrievePage(PageFilter filter)
     {
-        var queryString = ToQueryString(filter);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>>(
-            env => env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message?{queryString}"))
-            );
+            (envIO, env) =>
+            {
+                var queryString = ToQueryString(filter);
+                return env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message?{queryString}"), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>> RetrieveFirstPage(FirstPageFilter filter)
     {
-        var queryString = ToQueryString(filter);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrievePageEventsResponse>>(
-            env => env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message?{queryString}"))
-            );
+            (envIO, env) =>
+            {
+                var queryString = ToQueryString(filter);
+                return env.Client.Get<RetrievePageEventsResponse>(($"/api/{env.Version}/events/message?{queryString}"), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchIngestEventsResponse>> SearchIngestEvents()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchIngestEventsResponse>>(
-            env => env.Client.Get<SearchIngestEventsResponse>(($"/api/{env.Version}/events/ingest"))
+            (envIO, env) => env.Client.Get<SearchIngestEventsResponse>(($"/api/{env.Version}/events/ingest"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchIngestEventsResponse>> SearchIngestEvents(SearchIngestEventsFilter filter)
     {
-        var queryString = ToQueryString(filter);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchIngestEventsResponse>>(
-            env => env.Client.Get<SearchIngestEventsResponse>(($"/api/{env.Version}/events/ingest?{queryString}"))
-            );
+            (envIO, env) =>
+            {
+                var queryString = ToQueryString(filter);
+                return env.Client.Get<SearchIngestEventsResponse>(($"/api/{env.Version}/events/ingest?{queryString}"), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchMessageEventsResponse>> SearchMessageEvents()
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchMessageEventsResponse>>(
-            env => env.Client.Get<SearchMessageEventsResponse>(($"/api/{env.Version}/events/message"))
+            (envIO, env) => env.Client.Get<SearchMessageEventsResponse>(($"/api/{env.Version}/events/message"), envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SearchMessageEventsResponse>> SearchMessageEvents(SearchMessageEventsFilter filter)
     {
-        var queryString = ToQueryString(filter);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SearchMessageEventsResponse>>(
-            env => env.Client.Get<SearchMessageEventsResponse>(($"/api/{env.Version}/events/message?{queryString}"))
-            );
+            (envIO, env) =>
+            {
+                var queryString = ToQueryString(filter);
+                return env.Client.Get<SearchMessageEventsResponse>(($"/api/{env.Version}/events/message?{queryString}"), envIO.Token);
+            });
     }
 
 

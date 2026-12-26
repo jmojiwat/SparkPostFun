@@ -11,15 +11,15 @@ public static class SendingDomainExtensions
         CreateSendingDomain(CreateSendingDomain request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateSendingDomainResponse>>(
-            env => env.Client.Post($"/api/{env.Version}/sending-domains", request)
-                .MapAsync(ToResponse<CreateSendingDomainResponse>)
+            (envIO, env) => env.Client.Post($"/api/{env.Version}/sending-domains", request, envIO.Token)
+                .MapAsync(msg => ToResponse<CreateSendingDomainResponse>(msg, envIO.Token))
         );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteSendingDomain(string domain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete($"/api/{env.Version}/sending-domains/{EscapePath(domain)}")
+            (envIO, env) => env.Client.Delete($"/api/{env.Version}/sending-domains/{EscapePath(domain)}", envIO.Token)
         );
     }
 
@@ -32,18 +32,19 @@ public static class SendingDomainExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListSendingDomainsResponse>>
         ListSendingDomains(SendingDomainsFilter filter)
     {
-        var collection = ToQueryCollection(filter);
-
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListSendingDomainsResponse>>(
-            env => env.Client.Get<ListSendingDomainsResponse>(WithQueryString($"/api/{env.Version}/sending-domains", collection))
-        );
+            (envIO, env) =>
+            {
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<ListSendingDomainsResponse>(WithQueryString($"/api/{env.Version}/sending-domains", collection), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSendingDomainResponse>>
         RetrieveSendingDomain(string domain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSendingDomainResponse>>(
-            env => env.Client.Get<RetrieveSendingDomainResponse>($"/api/{env.Version}/sending-domains/{EscapePath(domain)}")
+            (envIO, env) => env.Client.Get<RetrieveSendingDomainResponse>($"/api/{env.Version}/sending-domains/{EscapePath(domain)}", envIO.Token)
         );
     }
 
@@ -51,8 +52,8 @@ public static class SendingDomainExtensions
         UpdateSendingDomain(string domain, UpdateSendingDomain request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateSendingDomainResponse>>(
-            env => env.Client.Put($"/api/{env.Version}/sending-domains/{EscapePath(domain)}", request)
-                .MapAsync(ToResponse<UpdateSendingDomainResponse>)
+            (envIO, env) => env.Client.Put($"/api/{env.Version}/sending-domains/{EscapePath(domain)}", request, envIO.Token)
+                .MapAsync(msg => ToResponse<UpdateSendingDomainResponse>(msg, envIO.Token))
         );
     }
 
@@ -60,8 +61,8 @@ public static class SendingDomainExtensions
         VerifySendingDomain(string domain, VerifySendingDomain request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, VerifySendingDomainResponse>>(
-            env => env.Client.Post($"/api/{env.Version}/sending-domains/{EscapePath(domain)}/verify", request)
-                .MapAsync(ToResponse<VerifySendingDomainResponse>)
+            (envIO, env) => env.Client.Post($"/api/{env.Version}/sending-domains/{EscapePath(domain)}/verify", request, envIO.Token)
+                .MapAsync(msg => ToResponse<VerifySendingDomainResponse>(msg, envIO.Token))
         );
     }
 
@@ -70,15 +71,15 @@ public static class SendingDomainExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListDkimKeysResponse>> ListDkimKeys(string domain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListDkimKeysResponse>>(
-            env => env.Client.Get<ListDkimKeysResponse>(DkimKeysPath(env, domain))
+            (envIO, env) => env.Client.Get<ListDkimKeysResponse>(DkimKeysPath(env, domain), envIO.Token)
         );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>> CreateDkimKey(string domain, CreateDkimKey request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>>(
-            env => env.Client.Post(DkimKeysPath(env, domain), request)
-                .MapAsync(ToResponse<DkimKeyResponse>)
+            (envIO, env) => env.Client.Post(DkimKeysPath(env, domain), request, envIO.Token)
+                .MapAsync(msg => ToResponse<DkimKeyResponse>(msg, envIO.Token))
         );
     }
 
@@ -86,30 +87,30 @@ public static class SendingDomainExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>> RetrieveDkimKey(string domain, string keyId)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>>(
-            env => env.Client.Get<DkimKeyResponse>($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}")
+            (envIO, env) => env.Client.Get<DkimKeyResponse>($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}", envIO.Token)
         );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>> UpdateDkimKey(string domain, string keyId, UpdateDkimKey request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>>(
-            env => env.Client.Put($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}", request)
-                .MapAsync(ToResponse<DkimKeyResponse>)
+            (envIO, env) => env.Client.Put($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}", request, envIO.Token)
+                .MapAsync(msg => ToResponse<DkimKeyResponse>(msg, envIO.Token))
         );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteDkimKey(string domain, string keyId)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}")
+            (envIO, env) => env.Client.Delete($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}", envIO.Token)
         );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>> VerifyDkimKey(string domain, string keyId)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DkimKeyResponse>>(
-            env => env.Client.Post($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}/verify")
-                .MapAsync(ToResponse<DkimKeyResponse>)
+            (envIO, env) => env.Client.Post($"{DkimKeysPath(env, domain)}/{EscapePath(keyId)}/verify", envIO.Token)
+                .MapAsync(msg => ToResponse<DkimKeyResponse>(msg, envIO.Token))
         );
     }
 

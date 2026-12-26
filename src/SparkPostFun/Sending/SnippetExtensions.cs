@@ -10,43 +10,38 @@ public static class SnippetExtensions
 {
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, CreateSnippetResponse>> CreateSnippet(CreateSnippet request)
     {
-        var requestUrl = "/api/labs/snippets";
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateSnippetResponse>>(
-            env => env.Client.Post(requestUrl, request)
-                .MapAsync(ToResponse<CreateSnippetResponse>)
+            (envIO, env) => env.Client.Post("/api/labs/snippets", request, envIO.Token)
+                .MapAsync(msg => ToResponse<CreateSnippetResponse>(msg, envIO.Token))
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteSnippet(string id)
     {
-        var requestUrl = $"/api/labs/snippets/{EscapePath(id)}";
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Delete(requestUrl)
+            (envIO, env) => env.Client.Delete($"/api/labs/snippets/{EscapePath(id)}", envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListSnippetsResponse>> ListSnippets()
     {
-        var requestUrl = "/api/labs/snippets";
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListSnippetsResponse>>(
-            env => env.Client.Get<ListSnippetsResponse>(requestUrl)
+            (envIO, env) => env.Client.Get<ListSnippetsResponse>("/api/labs/snippets", envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveSnippetResponse>> RetrieveSnippet(string id)
     {
-        var requestUrl = $"/api/labs/snippets/{EscapePath(id)}";
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveSnippetResponse>>(
-            env => env.Client.Get<RetrieveSnippetResponse>(requestUrl)
+            (envIO, env) => env.Client.Get<RetrieveSnippetResponse>($"/api/labs/snippets/{EscapePath(id)}", envIO.Token)
             );
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> UpdateSnippet(string id, UpdateSnippet request)
     {
-        var requestUrl = $"/api/labs/snippets/{EscapePath(id)}";
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            env => env.Client.Put(requestUrl, request)
-                .MapAsync(ToResponse<Unit>)
+            (envIO, env) => env.Client.Put($"/api/labs/snippets/{EscapePath(id)}", request, envIO.Token)
+                .MapAsync(msg => ToResponse<Unit>(msg, envIO.Token))
             );
     }
 }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using SparkPostFun.Sending;
 using static LanguageExt.Prelude;
@@ -21,11 +22,11 @@ namespace SparkPostFun
             return builder.Uri;
         }
 
-        internal static async Task<Either<ErrorResponse, TResponse>> ToResponse<TResponse>(HttpResponseMessage message)
+        internal static async Task<Either<ErrorResponse, TResponse>> ToResponse<TResponse>(HttpResponseMessage message, CancellationToken cancellationToken = default)
         {
             using (message)
             {
-                var body = await ReadBody(message).ConfigureAwait(false);
+                var body = await ReadBody(message, cancellationToken).ConfigureAwait(false);
 
                 if (!message.IsSuccessStatusCode)
                 {
@@ -53,12 +54,12 @@ namespace SparkPostFun
             }
         }
 
-        internal static async Task<Either<TError, TResponse>> ToResponse<TError, TResponse>(HttpResponseMessage message)
+        internal static async Task<Either<TError, TResponse>> ToResponse<TError, TResponse>(HttpResponseMessage message, CancellationToken cancellationToken = default)
             where TError : BaseErrorResponse, new()
         {
             using (message)
             {
-                var body = await ReadBody(message).ConfigureAwait(false);
+                var body = await ReadBody(message, cancellationToken).ConfigureAwait(false);
 
                 if (!message.IsSuccessStatusCode)
                 {
@@ -107,10 +108,10 @@ namespace SparkPostFun
             }
         }
 
-        private static async Task<string> ReadBody(HttpResponseMessage message) =>
+        private static async Task<string> ReadBody(HttpResponseMessage message, CancellationToken cancellationToken) =>
             message.Content is null
                 ? string.Empty
-                : await message.Content.ReadAsStringAsync().ConfigureAwait(false);
+                : await message.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 
         private static T TryDeserialize<T>(string body) where T : class
         {

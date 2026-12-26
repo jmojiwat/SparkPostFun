@@ -12,15 +12,15 @@ namespace SparkPostFun.Sending
             CreateTrackingDomain(CreateTrackingDomain request)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CreateTrackingDomainResponse>>(
-                env => env.Client.Post($"/api/{env.Version}/tracking-domains", request)
-                    .MapAsync(ToResponse<CreateTrackingDomainResponse>)
+                (envIO, env) => env.Client.Post($"/api/{env.Version}/tracking-domains", request, envIO.Token)
+                    .MapAsync(msg => ToResponse<CreateTrackingDomainResponse>(msg, envIO.Token))
             );
         }
 
         public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteTrackingDomain(string domain)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-                env => env.Client.Delete($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}")
+                (envIO, env) => env.Client.Delete($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}", envIO.Token)
             );
         }
 
@@ -31,20 +31,21 @@ namespace SparkPostFun.Sending
         public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListTrackingDomainsResponse>>
             ListTrackingDomains(bool? @default, IList<int> subaccounts)
         {
-            var collection = new NameValueCollection();
-            AddIfNotNull("default", @default, collection);
-            AddIfNotEmpty("subaccounts", subaccounts, collection);
-
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListTrackingDomainsResponse>>(
-                env => env.Client.Get<ListTrackingDomainsResponse>(WithQueryString($"/api/{env.Version}/tracking-domains", collection))
-            );
+                (envIO, env) =>
+                {
+                    var collection = new NameValueCollection();
+                    AddIfNotNull("default", @default, collection);
+                    AddIfNotEmpty("subaccounts", subaccounts, collection);
+                    return env.Client.Get<ListTrackingDomainsResponse>(WithQueryString($"/api/{env.Version}/tracking-domains", collection), envIO.Token);
+                });
         }
 
         public static Eff<SparkPostEnvironment, Either<ErrorResponse, RetrieveTrackingDomainResponse>>
             RetrieveTrackingDomain(string domain)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveTrackingDomainResponse>>(
-                env => env.Client.Get<RetrieveTrackingDomainResponse>($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}")
+                (envIO, env) => env.Client.Get<RetrieveTrackingDomainResponse>($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}", envIO.Token)
             );
         }
 
@@ -52,8 +53,8 @@ namespace SparkPostFun.Sending
             UpdateTrackingDomain(string domain, UpdateTrackingDomain request)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, UpdateTrackingDomainResponse>>(
-                env => env.Client.Put($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}", request)
-                    .MapAsync(ToResponse<UpdateTrackingDomainResponse>)
+                (envIO, env) => env.Client.Put($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}", request, envIO.Token)
+                    .MapAsync(msg => ToResponse<UpdateTrackingDomainResponse>(msg, envIO.Token))
             );
         }
 
@@ -61,8 +62,8 @@ namespace SparkPostFun.Sending
             VerifyTrackingDomain(string domain)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, VerifyTrackingDomainResponse>>(
-                env => env.Client.Post($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}/verify")
-                    .MapAsync(ToResponse<VerifyTrackingDomainResponse>)
+                (envIO, env) => env.Client.Post($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}/verify", envIO.Token)
+                    .MapAsync(msg => ToResponse<VerifyTrackingDomainResponse>(msg, envIO.Token))
             );
         }
 
@@ -73,8 +74,8 @@ namespace SparkPostFun.Sending
             CheckTrackingDomainCertificate(string domain)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CheckTrackingDomainCertificateResponse>>(
-                env => env.Client.Post($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}/certificate/check")
-                    .MapAsync(ToResponse<CheckTrackingDomainCertificateResponse>)
+                (envIO, env) => env.Client.Post($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}/certificate/check", envIO.Token)
+                    .MapAsync(msg => ToResponse<CheckTrackingDomainCertificateResponse>(msg, envIO.Token))
             );
         }
 
@@ -86,8 +87,8 @@ namespace SparkPostFun.Sending
             EnableTrackingDomainCertificate(string domain)
         {
             return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EnableTrackingDomainCertificateResponse>>(
-                env => env.Client.Post($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}/certificate/enable")
-                    .MapAsync(ToResponse<EnableTrackingDomainCertificateResponse>)
+                (envIO, env) => env.Client.Post($"/api/{env.Version}/tracking-domains/{EscapePath(domain)}/certificate/enable", envIO.Token)
+                    .MapAsync(msg => ToResponse<EnableTrackingDomainCertificateResponse>(msg, envIO.Token))
             );
         }
     }

@@ -72,7 +72,7 @@ namespace SparkPostFun
             httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", apiKey);
         }
 
-        private Task<HttpResponseMessage> Send(HttpMethod method, string requestUri, HttpContent content, Option<int> subaccountId)
+        private Task<HttpResponseMessage> Send(HttpMethod method, string requestUri, HttpContent content, Option<int> subaccountId, CancellationToken cancellationToken)
         {
             var request = new HttpRequestMessage(method, new Uri(requestUri, UriKind.Relative))
             {
@@ -82,60 +82,60 @@ namespace SparkPostFun
             (subaccountId | SubaccountId).Iter(id =>
                 request.Headers.Add(SubaccountHeader, id.ToString(CultureInfo.InvariantCulture)));
 
-            return SendAndDispose(request);
+            return SendAndDispose(request, cancellationToken);
         }
 
-        private async Task<HttpResponseMessage> SendAndDispose(HttpRequestMessage request)
+        private async Task<HttpResponseMessage> SendAndDispose(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             using (request)
             {
-                return await httpClient.SendAsync(request, CancellationToken.None).ConfigureAwait(false);
+                return await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
             }
         }
 
         private static HttpContent ToJsonContent<TRequest>(TRequest request) =>
             JsonContent.Create(request, options: JsonSerializerOptions1);
 
-        public Task<HttpResponseMessage> Post<TRequest>(string requestUri, TRequest request) =>
-            Send(HttpMethod.Post, requestUri, ToJsonContent(request), None);
+        public Task<HttpResponseMessage> Post<TRequest>(string requestUri, TRequest request, CancellationToken cancellationToken = default) =>
+            Send(HttpMethod.Post, requestUri, ToJsonContent(request), None, cancellationToken);
 
-        public Task<HttpResponseMessage> Post(string requestUri) =>
-            Send(HttpMethod.Post, requestUri, null, None);
+        public Task<HttpResponseMessage> Post(string requestUri, CancellationToken cancellationToken = default) =>
+            Send(HttpMethod.Post, requestUri, null, None, cancellationToken);
 
-        public Task<HttpResponseMessage> Put<TRequest>(string requestUri, TRequest request) =>
-            Send(HttpMethod.Put, requestUri, ToJsonContent(request), None);
+        public Task<HttpResponseMessage> Put<TRequest>(string requestUri, TRequest request, CancellationToken cancellationToken = default) =>
+            Send(HttpMethod.Put, requestUri, ToJsonContent(request), None, cancellationToken);
 
-        public Task<HttpResponseMessage> PutWithSubaccount<TRequest>(string requestUri, TRequest request, int subaccountId) =>
-            Send(HttpMethod.Put, requestUri, ToJsonContent(request), Some(subaccountId));
+        public Task<HttpResponseMessage> PutWithSubaccount<TRequest>(string requestUri, TRequest request, int subaccountId, CancellationToken cancellationToken = default) =>
+            Send(HttpMethod.Put, requestUri, ToJsonContent(request), Some(subaccountId), cancellationToken);
 
-        public async Task<Either<ErrorResponse, TResponse>> Get<TResponse>(string requestUri)
+        public async Task<Either<ErrorResponse, TResponse>> Get<TResponse>(string requestUri, CancellationToken cancellationToken = default)
         {
-            var message = await Send(HttpMethod.Get, requestUri, null, None).ConfigureAwait(false);
-            return await ToResponse<TResponse>(message).ConfigureAwait(false);
+            var message = await Send(HttpMethod.Get, requestUri, null, None, cancellationToken).ConfigureAwait(false);
+            return await ToResponse<TResponse>(message, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<Either<ErrorResponse, TResponse>> GetWithSubaccount<TResponse>(string requestUri, int subaccountId)
+        public async Task<Either<ErrorResponse, TResponse>> GetWithSubaccount<TResponse>(string requestUri, int subaccountId, CancellationToken cancellationToken = default)
         {
-            var message = await Send(HttpMethod.Get, requestUri, null, Some(subaccountId)).ConfigureAwait(false);
-            return await ToResponse<TResponse>(message).ConfigureAwait(false);
+            var message = await Send(HttpMethod.Get, requestUri, null, Some(subaccountId), cancellationToken).ConfigureAwait(false);
+            return await ToResponse<TResponse>(message, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<Either<TError, TResponse>> Get<TError, TResponse>(string requestUri) where TError : BaseErrorResponse, new()
+        public async Task<Either<TError, TResponse>> Get<TError, TResponse>(string requestUri, CancellationToken cancellationToken = default) where TError : BaseErrorResponse, new()
         {
-            var message = await Send(HttpMethod.Get, requestUri, null, None).ConfigureAwait(false);
-            return await ToResponse<TError, TResponse>(message).ConfigureAwait(false);
+            var message = await Send(HttpMethod.Get, requestUri, null, None, cancellationToken).ConfigureAwait(false);
+            return await ToResponse<TError, TResponse>(message, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<Either<ErrorResponse, Unit>> Delete(string requestUri)
+        public async Task<Either<ErrorResponse, Unit>> Delete(string requestUri, CancellationToken cancellationToken = default)
         {
-            var message = await Send(HttpMethod.Delete, requestUri, null, None).ConfigureAwait(false);
-            return await ToResponse<Unit>(message).ConfigureAwait(false);
+            var message = await Send(HttpMethod.Delete, requestUri, null, None, cancellationToken).ConfigureAwait(false);
+            return await ToResponse<Unit>(message, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<Either<ErrorResponse, Unit>> Delete<TRequest>(string requestUri, TRequest request)
+        public async Task<Either<ErrorResponse, Unit>> Delete<TRequest>(string requestUri, TRequest request, CancellationToken cancellationToken = default)
         {
-            var message = await Send(HttpMethod.Delete, requestUri, ToJsonContent(request), None).ConfigureAwait(false);
-            return await ToResponse<Unit>(message).ConfigureAwait(false);
+            var message = await Send(HttpMethod.Delete, requestUri, ToJsonContent(request), None, cancellationToken).ConfigureAwait(false);
+            return await ToResponse<Unit>(message, cancellationToken).ConfigureAwait(false);
         }
 
         public void Dispose()

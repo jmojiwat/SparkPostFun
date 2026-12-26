@@ -1,7 +1,11 @@
+using System;
 using System.Net;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using LanguageExt;
 using Shouldly;
+using SparkPostFun.Analytics;
 using SparkPostFun.Sending;
 using Xunit;
 
@@ -134,12 +138,68 @@ public class ClientResponseTest
     {
         var (env, handler) = Stub.Environment();
 
-        var response = await env.Client.PutWithSubaccount("/api/v1/inline-seeds/options", new { Enabled = true }, 7);
+        var response = await env.Client.PutWithSubaccount("/api/v1/inline-seeds/options", new { Enabled = true }, 7, TestContext.Current.CancellationToken);
 
         response.IsSuccessStatusCode.ShouldBeTrue();
         handler.LastRequest.Headers["X-MSYS-SUBACCOUNT"].ShouldBe("7");
         handler.LastRequest.ContentType.ShouldBe("application/json");
         handler.LastRequest.Body.ShouldContain("\"enabled\": true");
+    }
+
+    [Fact]
+    public async Task Cancelling_EnvIO_cancels_in_flight_http_request()
+    {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var handlerTokenCancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var handler = new DelayedHttpMessageHandler(async (_, ct) =>
+        {
+            started.SetResult();
+            try
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                handlerTokenCancelled.SetResult(ct.IsCancellationRequested);
+                throw;
+            }
+
+            handlerTokenCancelled.SetResult(false);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+        var env = SparkPostEnvironmentExtension.InitializeEnvironment(new HttpClient(handler), "test-api-key");
+
+        using var cts = new CancellationTokenSource();
+        var envIO = EnvIO.New(token: cts.Token);
+        var runTask = TemplateExtensions.ListTemplates().RunAsync(env, envIO);
+
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        cts.Cancel();
+
+        var result = await runTask;
+        result.IsFail.ShouldBeTrue();
+        (await handlerTokenCancelled.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Eff_construction_is_lazy_and_defers_null_argument_errors_until_run()
+    {
+        var (env, _) = Stub.Environment();
+
+        var sendingDomainsEff = SendingDomainExtensions.ListSendingDomains(null);
+        var eventsEff = EventsExtensions.SearchMessageEvents(null);
+        var transmissionEff = TransmissionExtensions.CreateTransmission(null);
+
+        (await sendingDomainsEff.RunAsync(env)).IsFail.ShouldBeTrue();
+        (await eventsEff.RunAsync(env)).IsFail.ShouldBeTrue();
+        (await transmissionEff.RunAsync(env)).IsFail.ShouldBeTrue();
+    }
+
+    private sealed class DelayedHttpMessageHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> sendAsync)
+        : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            sendAsync(request, cancellationToken);
     }
 
     private static TransmissionRequest TransmissionRequest() =>
