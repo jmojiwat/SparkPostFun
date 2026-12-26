@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Specialized;
 using System.Threading.Tasks;
 using LanguageExt;
 using static SparkPostFun.ClientExtensions;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 using static LanguageExt.Prelude;
 
 namespace SparkPostFun.Analytics;
@@ -24,14 +27,19 @@ public static class AutomaticInlineSeedingExtensions
             );
     }
 
-    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>> 
-        UpdateSeedConfig(string id, SeedConfig request)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>
+        UpdateSeedConfig(SeedConfig request)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>(
             (envIO, env) => env.Client.Put(($"/api/{env.Version}/inline-seeds/config"), request, envIO.Token)
                 .MapAsync(msg => ToResponse<SeedConfigResponse>(msg, envIO.Token))
             );
     }
+
+    [Obsolete("Use UpdateSeedConfig(SeedConfig) instead; SparkPost supports only one seed config per account.")]
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedConfigResponse>>
+        UpdateSeedConfig(string id, SeedConfig request) =>
+        UpdateSeedConfig(request);
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, ListActiveCampaignsResponse>>
         ListActiveCampaigns()
@@ -53,8 +61,13 @@ public static class AutomaticInlineSeedingExtensions
         CheckCampaignStatus(string id, string sendingDomain)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CheckCampainStatusResponse>>(
-            (envIO, env) => env.Client.Get<CheckCampainStatusResponse>(($"/api/{env.Version}/inline-seeds/status?id={id}&sending_domain={sendingDomain}"), envIO.Token)
-            );
+            (envIO, env) =>
+            {
+                var collection = new NameValueCollection();
+                AddIfNotNull("id", id, collection);
+                AddIfNotNull("sending_domain", sendingDomain, collection);
+                return env.Client.Get<CheckCampainStatusResponse>(WithQueryString($"/api/{env.Version}/inline-seeds/status", collection), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, SeedOptionsResponse>>

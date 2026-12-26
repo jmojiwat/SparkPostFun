@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using LanguageExt;
 using static SparkPostFun.ClientExtensions;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 using static LanguageExt.Prelude;
 
 namespace SparkPostFun.Receiving;
@@ -46,7 +47,7 @@ public static class RelayWebhooksExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, Unit>> DeleteRelayWebhook(string id)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, Unit>>(
-            (envIO, env) => env.Client.Delete(($"/api/{env.Version}/relay-webhooks/{id}"), envIO.Token)
+            (envIO, env) => env.Client.Delete(($"/api/{env.Version}/relay-webhooks/{EscapePath(id)}"), envIO.Token)
             );
     }
 

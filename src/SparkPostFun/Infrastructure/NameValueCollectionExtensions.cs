@@ -105,6 +105,16 @@ public static class NameValueCollectionExtensions
         return collection;
     }
 
+    public static NameValueCollection AddIfNotEmpty(string key, IEnumerable<string> values, NameValueCollection collection)
+    {
+        var items = values?.Where(v => !string.IsNullOrEmpty(v)).ToList();
+        if (items is { Count: > 0 })
+        {
+            collection.Add(key, string.Join(",", items));
+        }
+        return collection;
+    }
+
     public static string ToApiValue(bool value) => value ? "true" : "false";
 
     public static string ToApiValue(DateTime value) => value.ToString(DateTimeFormat, CultureInfo.InvariantCulture);

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using LanguageExt;
 using SparkPostFun.Infrastructure;
 using static LanguageExt.Prelude;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 
 namespace SparkPostFun.Analytics;
 
@@ -24,18 +25,18 @@ public static class MetricsExtensions
             );
     }
 
-    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>> MetricsSummary(DateTime from, IList<Metric> metrics)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsSummaryResponse>> MetricsSummary(DateTime from, IList<Metric> metrics)
     {
         return MetricsSummary(from, metrics, new MetricsSummaryFilter());
     }
 
-    public static Eff<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>> MetricsSummary(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
+    public static Eff<SparkPostEnvironment, Either<ErrorResponse, MetricsSummaryResponse>> MetricsSummary(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
-        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DiscoverabilityLinksResponse>>(
+        return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsSummaryResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<DiscoverabilityLinksResponse>(($"/api/{env.Version}/metrics/deliverability?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsSummaryResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability", collection), envIO.Token);
             });
     }
 
@@ -52,8 +53,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByRecipientDomainResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsByRecipientDomainResponse>(($"/api/{env.Version}/metrics/deliverability/domain?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsByRecipientDomainResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/domain", collection), envIO.Token);
             });
     }
 
@@ -69,8 +70,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingIpResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsBySendingIpResponse>(($"/api/{env.Version}/metrics/deliverability/sending-ip?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsBySendingIpResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/sending-ip", collection), envIO.Token);
             });
     }
 
@@ -86,8 +87,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByIpPoolResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsByIpPoolResponse>(($"/api/{env.Version}/metrics/deliverability/ip-pool?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsByIpPoolResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/ip-pool", collection), envIO.Token);
             });
     }
 
@@ -103,8 +104,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySendingDomainResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsBySendingDomainResponse>(($"/api/{env.Version}/metrics/deliverability/sending-domain?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsBySendingDomainResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/sending-domain", collection), envIO.Token);
             });
     }
 
@@ -120,8 +121,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubaccountResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsBySubaccountResponse>(($"/api/{env.Version}/metrics/deliverability/subaccount?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsBySubaccountResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/subaccount", collection), envIO.Token);
             });
     }
 
@@ -137,8 +138,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByCampaignResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, sample, filter);
-                return env.Client.Get<MetricsByCampaignResponse>(($"/api/{env.Version}/metrics/deliverability/campaign?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, sample, filter);
+                return env.Client.Get<MetricsByCampaignResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/campaign", collection), envIO.Token);
             });
     }
 
@@ -154,8 +155,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByTemplateResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsByTemplateResponse>(($"/api/{env.Version}/metrics/deliverability/template?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsByTemplateResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/template", collection), envIO.Token);
             });
     }
 
@@ -171,8 +172,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsBySubjectCampaignResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsBySubjectCampaignResponse>(($"/api/{env.Version}/metrics/deliverability/subject-campaign?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsBySubjectCampaignResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/subject-campaign", collection), envIO.Token);
             });
     }
 
@@ -188,8 +189,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByWatchedDomainResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsByWatchedDomainResponse>(($"/api/{env.Version}/metrics/deliverability/watched-domain?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsByWatchedDomainResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/watched-domain", collection), envIO.Token);
             });
     }
 
@@ -205,8 +206,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsByMailboxProviderResponse>(($"/api/{env.Version}/metrics/deliverability/mailbox-provider?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsByMailboxProviderResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/mailbox-provider", collection), envIO.Token);
             });
     }
 
@@ -222,8 +223,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MetricsByMailboxProviderRegionResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<MetricsByMailboxProviderRegionResponse>(($"/api/{env.Version}/metrics/deliverability/mailbox-provider-region?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<MetricsByMailboxProviderRegionResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/mailbox-provider-region", collection), envIO.Token);
             });
     }
 
@@ -239,8 +240,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, TimeSeriesMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<TimeSeriesMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/time-series?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<TimeSeriesMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/time-series", collection), envIO.Token);
             });
     }
 
@@ -256,8 +257,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<BounceReasonMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/bounce-reason?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<BounceReasonMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/bounce-reason", collection), envIO.Token);
             });
     }
 
@@ -273,8 +274,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BounceReasonMetricsByDomainResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<BounceReasonMetricsByDomainResponse>(($"/api/{env.Version}/metrics/deliverability/bounce-reason/domain?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<BounceReasonMetricsByDomainResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/bounce-reason/domain", collection), envIO.Token);
             });
     }
 
@@ -290,8 +291,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, BounceClassificationMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<BounceClassificationMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/bounce-classification?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<BounceClassificationMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/bounce-classification", collection), envIO.Token);
             });
     }
 
@@ -307,8 +308,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<RejectionReasonMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/rejection-reason?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<RejectionReasonMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/rejection-reason", collection), envIO.Token);
             });
     }
 
@@ -324,8 +325,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RejectionReasonMetricsByDomainResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<RejectionReasonMetricsByDomainResponse>(($"/api/{env.Version}/metrics/deliverability/rejection-reason/domain?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<RejectionReasonMetricsByDomainResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/rejection-reason/domain", collection), envIO.Token);
             });
     }
 
@@ -341,8 +342,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<DelayReasonMetricsResponse>(($"/api/{env.Version}/metrics/deliverability/delay-reason?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<DelayReasonMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/delay-reason", collection), envIO.Token);
             });
     }
 
@@ -358,8 +359,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DelayReasonMetricsByDomainResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<DelayReasonMetricsByDomainResponse>(($"/api/{env.Version}/metrics/deliverability/delay-reason/domain?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<DelayReasonMetricsByDomainResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/delay-reason/domain", collection), envIO.Token);
             });
     }
 
@@ -375,8 +376,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, EngagementDetailsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, metrics, filter);
-                return env.Client.Get<EngagementDetailsResponse>(($"/api/{env.Version}/metrics/deliverability/link-name?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, metrics, filter);
+                return env.Client.Get<EngagementDetailsResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/link-name", collection), envIO.Token);
             });
     }
 
@@ -389,10 +390,12 @@ public static class MetricsExtensions
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, DeliveriesByAttemptResponse>>
         DeliveriesByAttempt(DateTime from, DeliveriesByAttemptFilter filter)
     {
-        var queryString = ToQueryString(from, filter);
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DeliveriesByAttemptResponse>>(
-            (envIO, env) => env.Client.Get<DeliveriesByAttemptResponse>(($"/api/{env.Version}/metrics/deliverability/attempt?{queryString}"), envIO.Token)
-            );
+            (envIO, env) =>
+            {
+                var collection = ToQueryCollection(from, filter);
+                return env.Client.Get<DeliveriesByAttemptResponse>(WithQueryString($"/api/{env.Version}/metrics/deliverability/attempt", collection), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>> IpPoolsMetrics()
@@ -408,8 +411,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, IpPoolsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<IpPoolsMetricsResponse>(($"/api/{env.Version}/metrics/ip-pools?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<IpPoolsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/ip-pools", collection), envIO.Token);
             });
     }
 
@@ -427,8 +430,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingIpsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<SendingIpsMetricsResponse>(($"/api/{env.Version}/metrics/sending-ips?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<SendingIpsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/sending-ips", collection), envIO.Token);
             });
     }
 
@@ -446,8 +449,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProviderRegionsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<MailboxProviderRegionsMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-provider-regions?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<MailboxProviderRegionsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/mailbox-provider-regions", collection), envIO.Token);
             });
     }
 
@@ -465,8 +468,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, MailboxProvidersMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<MailboxProvidersMetricsResponse>(($"/api/{env.Version}/metrics/mailbox-providers?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<MailboxProvidersMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/mailbox-providers", collection), envIO.Token);
             });
     }
 
@@ -483,8 +486,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, CampaignsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<CampaignsMetricsResponse>(($"/api/{env.Version}/metrics/campaigns?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<CampaignsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/campaigns", collection), envIO.Token);
             });
     }
 
@@ -501,8 +504,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, TemplatesMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<TemplatesMetricsResponse>(($"/api/{env.Version}/metrics/templates?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<TemplatesMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/templates", collection), envIO.Token);
             });
     }
 
@@ -519,8 +522,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, DomainsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<DomainsMetricsResponse>(($"/api/{env.Version}/metrics/domains?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<DomainsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/domains", collection), envIO.Token);
             });
     }
 
@@ -538,8 +541,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SubjectCampaignsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<SubjectCampaignsMetricsResponse>(($"/api/{env.Version}/metrics/subject-campaigns?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<SubjectCampaignsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/subject-campaigns", collection), envIO.Token);
             });
     }
 
@@ -557,8 +560,8 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, SendingDomainsMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(filter);
-                return env.Client.Get<SendingDomainsMetricsResponse>(($"/api/{env.Version}/metrics/sending-domains?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(filter);
+                return env.Client.Get<SendingDomainsMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/sending-domains", collection), envIO.Token);
             });
     }
 
@@ -574,174 +577,149 @@ public static class MetricsExtensions
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, InboxRateMetricsResponse>>(
             (envIO, env) =>
             {
-                var queryString = ToQueryString(from, filter);
-                return env.Client.Get<InboxRateMetricsResponse>(($"/api/{env.Version}/metrics/benchmarks/inbox-rate?{queryString}"), envIO.Token);
+                var collection = ToQueryCollection(from, filter);
+                return env.Client.Get<InboxRateMetricsResponse>(WithQueryString($"/api/{env.Version}/metrics/benchmarks/inbox-rate", collection), envIO.Token);
             });
     }
 
-    private static string ToQueryString(DateTime from, InboxRateFilter filter)
-    {
-        var collection = new NameValueCollection { { "from", from.ToString("s") } };
-
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
-        collection.Add("industry_category", filter.IndustryCategory.ToString());
-
-        collection.Add("mailbox_provider", filter.MailboxProvider.ToString());
-
-        if (filter.Timezone != null) collection.Add("timezone", filter.Timezone);
-
-        return NameValueCollectionExtensions.NameValueCollectionToQueryString(collection);
-    }
-
-    private static string ToQueryString(MetricsFilter filter)
+    private static NameValueCollection ToQueryCollection(DateTime from, InboxRateFilter filter)
     {
         var collection = new NameValueCollection();
 
-        if (filter.Match != null) collection.Add("match", filter.Match);
-        if (filter.Limit != null) collection.Add("limit", filter.Limit.ToString());
-        if (filter.From != null) collection.Add("from", filter.From?.ToString("s"));
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
-        if (filter.Timezone != null) collection.Add("timezone", filter.Timezone);
+        AddIfNotNull("from", from, collection);
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("industry_category", (IndustryCategory?)filter.IndustryCategory, collection);
+        AddIfNotNull("mailbox_provider", (MailboxProvider?)filter.MailboxProvider, collection);
+        AddIfNotNull("timezone", filter.Timezone, collection);
 
-        return NameValueCollectionExtensions.NameValueCollectionToQueryString(collection);
+        return collection;
     }
 
-    // ReSharper disable once CognitiveComplexity
-    private static string ToQueryString(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
+    private static NameValueCollection ToQueryCollection(MetricsFilter filter)
     {
-        var collection = new NameValueCollection
-        {
-            { "from", from.ToString("s") },
-            { "metrics", string.Concat(',', metrics) }
-        };
+        var collection = new NameValueCollection();
 
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
-        if (filter.Delimiter != null) collection.Add("delimiter", filter.Delimiter);
-        if (filter.QueryFilters != null) collection.Add("query_filters", filter.QueryFilters);
-        if (filter.Domains != null) collection.Add("domains", string.Concat(',', filter.Domains));
-        if (filter.Campaigns != null) collection.Add("campaigns", string.Concat(',', filter.Campaigns));
-        if (filter.SubjectCampaigns != null)
-            collection.Add("subject_campaigns", string.Concat(',', filter.SubjectCampaigns));
-        if (filter.MailboxProviders != null)
-            collection.Add("mailbox_providers", string.Concat(',', filter.MailboxProviders));
-        if (filter.MailboxProviderRegions != null)
-            collection.Add("mailbox_provider_regions", string.Concat(',', filter.MailboxProviderRegions));
-        if (filter.Templates != null) collection.Add("templates", string.Concat(',', filter.Templates));
-        if (filter.SendingIps != null) collection.Add("sending_ips", string.Concat(',', filter.SendingIps));
-        if (filter.IpPools != null) collection.Add("ip_pools", string.Concat(',', filter.IpPools));
-        if (filter.SendingDomains != null) collection.Add("sending_domains", string.Concat(',', filter.SendingDomains));
-        if (filter.Subaccounts != null) collection.Add("subaccounts", string.Concat(',', filter.Subaccounts));
-        if (filter.Domains != null) collection.Add("domains", string.Concat(',', filter.Domains));
-        if (filter.Precision != null) collection.Add("precision", filter.Precision.ToString());
-        collection.Add("timezone", filter.Timezone);
+        AddIfNotNull("match", filter.Match, collection);
+        AddIfNotNull("limit", filter.Limit, collection);
+        AddIfNotNull("from", filter.From, collection);
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("timezone", filter.Timezone, collection);
 
-        return NameValueCollectionExtensions.NameValueCollectionToQueryString(collection);
+        return collection;
     }
 
-    private static string ToQueryString(DateTime from, DeliveriesByAttemptFilter filter)
+    private static NameValueCollection ToQueryCollection(DateTime from, IList<Metric> metrics, MetricsSummaryFilter filter)
     {
-        var collection = new NameValueCollection
-        {
-            { "from", from.ToString("s") }
-        };
+        var collection = new NameValueCollection();
 
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
-        if (filter.Delimiter != null) collection.Add("delimiter", filter.Delimiter);
-        if (filter.QueryFilters != null) collection.Add("query_filters", filter.QueryFilters);
-        if (filter.Domains != null) collection.Add("domains", string.Concat(',', filter.Domains));
-        if (filter.Campaigns != null) collection.Add("campaigns", string.Concat(',', filter.Campaigns));
-        if (filter.MailboxProviders != null)
-            collection.Add("mailbox_providers", string.Concat(',', filter.MailboxProviders));
-        if (filter.MailboxProviderRegions != null)
-            collection.Add("mailbox_provider_regions", string.Concat(',', filter.MailboxProviderRegions));
-        if (filter.Templates != null) collection.Add("templates", string.Concat(',', filter.Templates));
-        if (filter.SendingIps != null) collection.Add("sending_ips", string.Concat(',', filter.SendingIps));
-        if (filter.IpPools != null) collection.Add("ip_pools", string.Concat(',', filter.IpPools));
-        if (filter.SendingDomains != null) collection.Add("sending_domains", string.Concat(',', filter.SendingDomains));
-        if (filter.Bindings != null) collection.Add("bindings", string.Concat(',', filter.Bindings));
-        if (filter.BindingGroups != null) collection.Add("binding_groups", string.Concat(',', filter.BindingGroups));
-        if (filter.Subaccounts != null) collection.Add("subaccounts", string.Concat(',', filter.Subaccounts));
-        collection.Add("timezone", filter.Timezone);
+        AddIfNotNull("from", from, collection);
+        AddIfNotEmpty("metrics", metrics, collection);
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("delimiter", filter.Delimiter, collection);
+        AddIfNotNull("query_filters", filter.QueryFilters, collection);
+        AddIfNotEmpty("domains", filter.Domains, collection);
+        AddIfNotEmpty("campaigns", filter.Campaigns, collection);
+        AddIfNotEmpty("subject_campaigns", filter.SubjectCampaigns, collection);
+        AddIfNotEmpty("mailbox_providers", filter.MailboxProviders, collection);
+        AddIfNotEmpty("mailbox_provider_regions", filter.MailboxProviderRegions, collection);
+        AddIfNotEmpty("templates", filter.Templates, collection);
+        AddIfNotEmpty("sending_ips", filter.SendingIps, collection);
+        AddIfNotEmpty("ip_pools", filter.IpPools, collection);
+        AddIfNotEmpty("sending_domains", filter.SendingDomains, collection);
+        AddIfNotEmpty("subaccounts", filter.Subaccounts, collection);
+        AddIfNotNull("precision", filter.Precision?.ToString(), collection);
+        AddIfNotNull("timezone", filter.Timezone, collection);
 
-        return NameValueCollectionExtensions.NameValueCollectionToQueryString(collection);
+        return collection;
     }
 
-    private static string ToQueryString(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
+    private static NameValueCollection ToQueryCollection(DateTime from, DeliveriesByAttemptFilter filter)
     {
-        var collection = new NameValueCollection
-        {
-            { "from", from.ToString("s") },
-            { "metrics", string.Concat(',', metrics) }
-        };
+        var collection = new NameValueCollection();
 
-        return ToQueryString(collection, filter);
+        AddIfNotNull("from", from, collection);
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("delimiter", filter.Delimiter, collection);
+        AddIfNotNull("query_filters", filter.QueryFilters, collection);
+        AddIfNotEmpty("domains", filter.Domains, collection);
+        AddIfNotEmpty("campaigns", filter.Campaigns, collection);
+        AddIfNotEmpty("mailbox_providers", filter.MailboxProviders, collection);
+        AddIfNotEmpty("mailbox_provider_regions", filter.MailboxProviderRegions, collection);
+        AddIfNotEmpty("templates", filter.Templates, collection);
+        AddIfNotEmpty("sending_ips", filter.SendingIps, collection);
+        AddIfNotEmpty("ip_pools", filter.IpPools, collection);
+        AddIfNotEmpty("sending_domains", filter.SendingDomains, collection);
+        AddIfNotEmpty("bindings", filter.Bindings, collection);
+        AddIfNotEmpty("binding_groups", filter.BindingGroups, collection);
+        AddIfNotEmpty("subaccounts", filter.Subaccounts, collection);
+        AddIfNotNull("timezone", filter.Timezone, collection);
+
+        return collection;
     }
 
-    // ReSharper disable once CognitiveComplexity
-    private static string ToQueryString(NameValueCollection collection, AggregateMetricsFilter filter)
+    private static NameValueCollection ToQueryCollection(DateTime from, IList<Metric> metrics, AggregateMetricsFilter filter)
     {
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
-        if (filter.Delimiter != null) collection.Add("delimiter", filter.Delimiter);
-        if (filter.QueryFilters != null) collection.Add("query_filters", filter.QueryFilters);
-        if (filter.Domains != null) collection.Add("domains", string.Concat(',', filter.Domains));
-        if (filter.Campaigns != null) collection.Add("campaigns", string.Concat(',', filter.Campaigns));
-        if (filter.SubjectCampaigns != null)
-            collection.Add("subject_campaigns", string.Concat(',', filter.SubjectCampaigns));
-        if (filter.MailboxProviders != null)
-            collection.Add("mailbox_providers", string.Concat(',', filter.MailboxProviders));
-        if (filter.MailboxProviderRegions != null)
-            collection.Add("mailbox_provider_regions", string.Concat(',', filter.MailboxProviderRegions));
-        if (filter.Templates != null) collection.Add("templates", string.Concat(',', filter.Templates));
-        if (filter.SendingIps != null) collection.Add("sending_ips", string.Concat(',', filter.SendingIps));
-        if (filter.IpPools != null) collection.Add("ip_pools", string.Concat(',', filter.IpPools));
-        if (filter.SendingDomains != null) collection.Add("sending_domains", string.Concat(',', filter.SendingDomains));
-        if (filter.Subaccounts != null) collection.Add("subaccounts", string.Concat(',', filter.Subaccounts));
-        if (filter.Domains != null) collection.Add("domains", string.Concat(',', filter.Domains));
-        if (filter.Precision != null) collection.Add("precision", filter.Precision.ToString());
-        collection.Add("timezone", filter.Timezone);
+        var collection = new NameValueCollection();
 
-        if (filter.Limit != null) collection.Add("limit", filter.Limit.ToString());
-        if (filter.OrderBy != null) collection.Add("order_by", filter.OrderBy.ToString());
+        AddIfNotNull("from", from, collection);
+        AddIfNotEmpty("metrics", metrics, collection);
 
-        return NameValueCollectionExtensions.NameValueCollectionToQueryString(collection);
+        return AddAggregateMetricsFilters(collection, filter);
     }
 
-    private static string ToQueryString(DateTime from, IList<Metric> metrics, string sample,
+    private static NameValueCollection AddAggregateMetricsFilters(NameValueCollection collection, AggregateMetricsFilter filter)
+    {
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("delimiter", filter.Delimiter, collection);
+        AddIfNotNull("query_filters", filter.QueryFilters, collection);
+        AddIfNotEmpty("domains", filter.Domains, collection);
+        AddIfNotEmpty("campaigns", filter.Campaigns, collection);
+        AddIfNotEmpty("subject_campaigns", filter.SubjectCampaigns, collection);
+        AddIfNotEmpty("mailbox_providers", filter.MailboxProviders, collection);
+        AddIfNotEmpty("mailbox_provider_regions", filter.MailboxProviderRegions, collection);
+        AddIfNotEmpty("templates", filter.Templates, collection);
+        AddIfNotEmpty("sending_ips", filter.SendingIps, collection);
+        AddIfNotEmpty("ip_pools", filter.IpPools, collection);
+        AddIfNotEmpty("sending_domains", filter.SendingDomains, collection);
+        AddIfNotEmpty("subaccounts", filter.Subaccounts, collection);
+        AddIfNotNull("precision", filter.Precision?.ToString(), collection);
+        AddIfNotNull("timezone", filter.Timezone, collection);
+        AddIfNotNull("limit", filter.Limit, collection);
+        AddIfNotNull("order_by", filter.OrderBy, collection);
+
+        return collection;
+    }
+
+    private static NameValueCollection ToQueryCollection(DateTime from, IList<Metric> metrics, string sample,
         AggregateMetricsFilter filter)
     {
-        var collection = new NameValueCollection
-        {
-            { "from", from.ToString("s") },
-            { "metrics", string.Concat(',', metrics) },
-            { "sample", sample }
-        };
+        var collection = new NameValueCollection();
 
-        return ToQueryString(collection, filter);
+        AddIfNotNull("from", from, collection);
+        AddIfNotEmpty("metrics", metrics, collection);
+        AddIfNotNull("sample", sample, collection);
+
+        return AddAggregateMetricsFilters(collection, filter);
     }
 
-    private static string ToQueryString(DateTime from, IList<Metric> metrics, EngagementDetailsFilter filter)
+    private static NameValueCollection ToQueryCollection(DateTime from, IList<Metric> metrics, EngagementDetailsFilter filter)
     {
-        var collection = new NameValueCollection
-        {
-            { "from", from.ToString("s") },
-            { "metrics", string.Concat(',', metrics) }
-        };
+        var collection = new NameValueCollection();
 
-        if (filter.To != null) collection.Add("to", filter.To?.ToString("s"));
-        if (filter.Delimiter != null) collection.Add("delimiter", filter.Delimiter);
-        if (filter.QueryFilters != null) collection.Add("query_filters", filter.QueryFilters);
-        collection.Add("timezone", filter.Timezone);
+        AddIfNotNull("from", from, collection);
+        AddIfNotEmpty("metrics", metrics, collection);
+        AddIfNotNull("to", filter.To, collection);
+        AddIfNotNull("delimiter", filter.Delimiter, collection);
+        AddIfNotNull("query_filters", filter.QueryFilters, collection);
+        AddIfNotNull("timezone", filter.Timezone, collection);
+        AddIfNotEmpty("campaigns", filter.Campaigns, collection);
+        AddIfNotEmpty("mailbox_providers", filter.MailboxProviders, collection);
+        AddIfNotEmpty("mailbox_provider_regions", filter.MailboxProviderRegions, collection);
+        AddIfNotEmpty("templates", filter.Templates, collection);
+        AddIfNotEmpty("sending_domains", filter.SendingDomains, collection);
+        AddIfNotEmpty("subaccounts", filter.Subaccounts, collection);
+        AddIfNotNull("limit", filter.Limit, collection);
 
-        if (filter.Campaigns != null) collection.Add("campaigns", string.Concat(',', filter.Campaigns));
-        if (filter.MailboxProviders != null)
-            collection.Add("mailbox_providers", string.Concat(',', filter.MailboxProviders));
-        if (filter.MailboxProviderRegions != null)
-            collection.Add("mailbox_provider_regions", string.Concat(',', filter.MailboxProviderRegions));
-        if (filter.Templates != null) collection.Add("templates", string.Concat(',', filter.Templates));
-        if (filter.SendingDomains != null) collection.Add("sending_domains", string.Concat(',', filter.SendingDomains));
-        if (filter.Subaccounts != null) collection.Add("subaccounts", string.Concat(',', filter.Subaccounts));
-        if (filter.Limit != null) collection.Add("limit", filter.Limit.ToString());
-
-        return NameValueCollectionExtensions.NameValueCollectionToQueryString(collection);
+        return collection;
     }
 }

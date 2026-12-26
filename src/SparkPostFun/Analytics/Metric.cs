@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SparkPostFun.Analytics
 {
     public enum Metric
@@ -6,10 +8,12 @@ namespace SparkPostFun.Analytics
         CountBounce,
         CountRejected,
         CountDelivered,
+        [JsonStringEnumMemberName("count_delivered_first")]
         CountDelieveredFirst,
         CountDeliveredSubsequent,
         TotalDeliveryTimeFirst,
         TotalDeliveryTimeSubsequent,
+        [JsonStringEnumMemberName("total_msg_volume")]
         TotalMessageVolume,
         CountPolicyRejection,
         CountGenerationRejection,

@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Specialized;
 using System.Threading.Tasks;
 using LanguageExt;
 using static SparkPostFun.ClientExtensions;
+using static SparkPostFun.Infrastructure.NameValueCollectionExtensions;
 using static LanguageExt.Prelude;
 
 namespace SparkPostFun.Analytics;
@@ -47,8 +49,12 @@ select env.Client.Get<RetrieveWebhookResponse>(requestUrl);
         RetrieveBatchStatusInformation(Guid id, int limit)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, RetrieveBatchStatusInformationResponse>>(
-            (envIO, env) => env.Client.Get<RetrieveBatchStatusInformationResponse>(($"/api/{env.Version}/webhooks/{id}/batch-status?limit={limit}"), envIO.Token)
-            );
+            (envIO, env) =>
+            {
+                var collection = new NameValueCollection();
+                AddIfNotNull("limit", limit, collection);
+                return env.Client.Get<RetrieveBatchStatusInformationResponse>(WithQueryString($"/api/{env.Version}/webhooks/{id}/batch-status", collection), envIO.Token);
+            });
     }
 
     public static Eff<SparkPostEnvironment, Either<ErrorResponse, UpdateWebhookResponse>> UpdateWebhook(
@@ -78,7 +84,11 @@ select env.Client.Get<RetrieveWebhookResponse>(requestUrl);
         string timezone)
     {
         return Eff.lift<SparkPostEnvironment, Either<ErrorResponse, ListWebhooksResponse>>(
-            (envIO, env) => env.Client.Get<ListWebhooksResponse>(($"/api/{env.Version}/webhooks?timezone={timezone}"), envIO.Token)
-            );
+            (envIO, env) =>
+            {
+                var collection = new NameValueCollection();
+                AddIfNotNull("timezone", timezone, collection);
+                return env.Client.Get<ListWebhooksResponse>(WithQueryString($"/api/{env.Version}/webhooks", collection), envIO.Token);
+            });
     }
 }
