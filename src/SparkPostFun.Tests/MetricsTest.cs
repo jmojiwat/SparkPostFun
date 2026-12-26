@@ -13,6 +13,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests
 {
+    [Trait("Category", "Live")]
     public class MetricsTest
     {
         [Theory, MetricsAutoData]

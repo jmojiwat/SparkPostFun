@@ -1,4 +1,4 @@
-﻿using System.Net.Http;
+using System.Net.Http;
 using System.Threading.Tasks;
 using AutoFixture;
 using AutoFixture.Xunit3;
@@ -12,6 +12,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
+[Trait("Category", "Live")]
 public class TemplateTest
 {
     [Fact]

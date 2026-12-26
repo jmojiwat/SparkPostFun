@@ -1,4 +1,4 @@
-﻿using System.Net.Http;
+using System.Net.Http;
 using System.Reflection;
 using System.Threading.Tasks;
 using AutoFixture;
@@ -11,6 +11,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
+[Trait("Category", "Live")]
 public class SendingDomainTest
 {
     [Theory, SendingDomainAutoData]

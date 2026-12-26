@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -12,6 +12,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
+[Trait("Category", "Live")]
 public class EventsTest
 {
     [Theory, AccountAutoData]

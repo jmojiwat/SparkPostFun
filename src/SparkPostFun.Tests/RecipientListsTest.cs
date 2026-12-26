@@ -11,6 +11,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
+[Trait("Category", "Live")]
 public class RecipientListsTest
 {
     [Theory, RecipientListsAutoData]

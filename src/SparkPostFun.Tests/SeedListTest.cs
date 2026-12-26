@@ -11,6 +11,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests
 {
+    [Trait("Category", "Live")]
     public class SeedListTest
     {
         [Theory(Skip = "The Seed List API is available to the SparkPost Deliverability Add-On customers only."), SeedListAutoData]

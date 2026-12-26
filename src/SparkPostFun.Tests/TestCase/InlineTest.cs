@@ -7,6 +7,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests.TestCase;
 
+[Trait("Category", "Live")]
 public class InlineTest(TestCaseEmailsFixture fixture) : IClassFixture<TestCaseEmailsFixture>
 {
     [Fact]

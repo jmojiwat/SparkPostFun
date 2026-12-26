@@ -7,6 +7,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests.TestCase
 {
+    [Trait("Category", "Live")]
     public class TemplateTest(TestCaseEmailsFixture fixture) : IClassFixture<TestCaseEmailsFixture>
     {
         private class Order

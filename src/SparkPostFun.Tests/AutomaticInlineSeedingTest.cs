@@ -12,6 +12,7 @@ using LanguageExt;
 
 namespace SparkPostFun.Tests;
 
+[Trait("Category", "Live")]
 public class AutomaticInlineSeedingTest
 {
     [Theory(Skip = "The Automatic Inline Seeding API is available to the SparkPost Deliverability Add-On customers only."), AutomaticInlineSeedingAutoData]
