@@ -227,6 +227,39 @@ public class SendingFixesSerializationTest
     }
 
     [Fact]
+    public void CreateAbTest_and_UpdateAbTest_serialize_timestamps_without_fractional_seconds()
+    {
+        var startTime = new DateTimeOffset(2026, 11, 3, 9, 30, 15, 456, TimeSpan.FromHours(8));
+        var endTime = new DateTimeOffset(2026, 11, 4, 10, 0, 0, 789, TimeSpan.Zero);
+
+        var createRequest = new CreateAbTest(
+            "Test",
+            new AbTestingTemplate("default"),
+            new List<AbTestingTemplate>(),
+            SparkPostFun.Sending.Metric.CountUniqueClicked,
+            AudienceSelection.Percent,
+            TestMode.Bayesian,
+            startTime)
+        {
+            EndTime = endTime
+        };
+
+        var createObj = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(createRequest, Options));
+        createObj.GetProperty("start_time").GetString().ShouldBe("2026-11-03T09:30:15+08:00");
+        createObj.GetProperty("end_time").GetString().ShouldBe("2026-11-04T10:00:00+00:00");
+
+        var updateRequest = new UpdateAbTest
+        {
+            StartTime = startTime,
+            EndTime = endTime
+        };
+
+        var updateObj = JsonSerializer.Deserialize<JsonElement>(JsonSerializer.Serialize(updateRequest, Options));
+        updateObj.GetProperty("start_time").GetString().ShouldBe("2026-11-03T09:30:15+08:00");
+        updateObj.GetProperty("end_time").GetString().ShouldBe("2026-11-04T10:00:00+00:00");
+    }
+
+    [Fact]
     public void Query_values_use_sparkpost_names()
     {
         NameValueCollectionExtensions.ToApiValue(SuppressionSource.ManuallyAdded).ShouldBe("Manually Added");

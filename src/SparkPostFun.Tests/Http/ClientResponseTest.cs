@@ -134,6 +134,40 @@ public class ClientResponseTest
     }
 
     [Fact]
+    public async Task Error_with_null_errors_array_returns_left_with_fallback_message()
+    {
+        const string json = """{ "errors": null }""";
+        var (env, _) = Stub.Environment(HttpStatusCode.InternalServerError, json);
+
+        var error = (await TemplateExtensions.RetrieveTemplate("t").RunUnsafeAsync(env)).LeftValue();
+
+        error.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        error.Errors.ShouldNotBeNull();
+        error.Errors.ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public async Task Success_response_is_deserialized_case_insensitively()
+    {
+        const string json = """
+            {
+              "RESULTS": {
+                "Total_Rejected_Recipients": 3,
+                "Total_Accepted_Recipients": 4,
+                "ID": "999"
+              }
+            }
+            """;
+        var (env, _) = Stub.Environment(HttpStatusCode.OK, json);
+
+        var response = (await TransmissionExtensions.CreateTransmission(TransmissionRequest()).RunUnsafeAsync(env)).RightValue();
+
+        response.Results.Id.ShouldBe("999");
+        response.Results.TotalAcceptedRecipients.ShouldBe(4);
+        response.Results.TotalRejectedRecipients.ShouldBe(3);
+    }
+
+    [Fact]
     public async Task PutWithSubaccount_sends_json_body_and_header()
     {
         var (env, handler) = Stub.Environment();

@@ -14,6 +14,7 @@ namespace SparkPostFun.Infrastructure
             return new JsonSerializerOptions
             {
                 PropertyNamingPolicy = jsonSnakeCaseNamingPolicy,
+                PropertyNameCaseInsensitive = true,
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 WriteIndented = true,
                 Converters = { new JsonStringEnumConverter(jsonSnakeCaseNamingPolicy) }, 

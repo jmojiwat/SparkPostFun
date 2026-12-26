@@ -103,34 +103,18 @@ obj.GetProperty("name").GetString().ShouldBe("Replies Webhook");
                 Content = new RelayWebhookPayloadContent
                 {
                     EmailRfc822 =
-                        "Return-Path: <me@here.com>\r\nMIME-Version: 1.0\r\nFrom: me@here.com\r\nReceived: by 10.114.82.10 with HTTP; Mon, 4 Jul 2016 07:53:14 -0700 (PDT)\r\nDate: Mon, 4 Jul 2016 15:53:14 +0100\r\nMessage-ID: <484810298443-112311-xqxbby@mail.there.com>\r\nSubject: Relay webhooks rawk!\r\nTo: you@there.com\r\nContent-Type: multipart/alternative; boundary=deaddeaffeedf00fall45dbhail980dhypnot0ad\r\n\r\n--deaddeaffeedf00fall45dbhail980dhypnot0ad\r\nContent-Type: text/plain; charset=UTF-8\r\nHi there SparkPostians.\r\n\r\n--deaddeaffeedf00fall45dbhail980dhypnot0ad\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n<p>Hi there <strong>SparkPostians</strong></p>\r\n\r\n--deaddeaffeedf00fall45dbhail980dhypnot0ad--\r\n",
+                        "Return-Path: <me@here.com>\r\nMIME-Version: 1.0\r\nFrom: me@here.com\r\nReceived: by 10.114.82.10 with HTTP; Mon, 4 Jul 2016 07:53:14 -0700 (PDT)\r\nDate: Mon, 4 Jul 2016 15:53:14 +0100\r\nMessage-ID: <484810298443-112311-xqxbby@mail.there.com>\r\nSubject: Relay webhooks rawk!\r\nTo: you@there.com\r\nContent-Type: multipart/alternative; boundary=deaddeaffeedf00fall45dbhail980dhypnot0ad\r\n\r\n--deaddeaffeedf00fall45dbhail980dhypnot0ad\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nHi there SparkPostians.\r\n\r\n--deaddeaffeedf00fall45dbhail980dhypnot0ad\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n<p>Hi there <strong>SparkPostians</strong></p>\r\n\r\n--deaddeaffeedf00fall45dbhail980dhypnot0ad--\r\n",
                     EmailRfc822IsBase64 = false,
-                    Headers = new Dictionary<string, object>
+                    Headers = new List<IDictionary<string, string>>
                     {
-                        {
-                            "Return-Path", "<me@here.com>"
-                        },
-                        {
-                            "MIME-Version", "1.0"
-                        },
-                        {
-                            "From", "me@here.com"
-                        },
-                        {
-                            "Received", "by 10.114.82.10 with HTTP; Mon, 4 Jul 2016 07:53:14 -0700 (PDT)"
-                        },
-                        {
-                            "Date", "Mon, 4 Jul 2016 15:53:14 +0100"
-                        },
-                        {
-                            "Message-ID", "<484810298443-112311-xqxbby@mail.there.com>"
-                        },
-                        {
-                            "Subject", "Relay webhooks rawk!"
-                        },
-                        {
-                            "To", "you@there.com"
-                        }
+                        new Dictionary<string, string> { { "Return-Path", "<me@here.com>" } },
+                        new Dictionary<string, string> { { "MIME-Version", "1.0" } },
+                        new Dictionary<string, string> { { "From", "me@here.com" } },
+                        new Dictionary<string, string> { { "Received", "by 10.114.82.10 with HTTP; Mon, 4 Jul 2016 07:53:14 -0700 (PDT)" } },
+                        new Dictionary<string, string> { { "Date", "Mon, 4 Jul 2016 15:53:14 +0100" } },
+                        new Dictionary<string, string> { { "Message-ID", "<484810298443-112311-xqxbby@mail.there.com>" } },
+                        new Dictionary<string, string> { { "Subject", "Relay webhooks rawk!" } },
+                        new Dictionary<string, string> { { "To", "you@there.com" } }
                     },
                     Html = "<p>Hi there <strong>SparkPostians</strong>.</p>",
                     Subject = "We come in peace",
@@ -201,9 +185,11 @@ obj.GetProperty("name").GetString().ShouldBe("Replies Webhook");
                     ]
                     """;
 
-            var response = JsonSerializer.Deserialize<RelayWebhookPayload>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
+            var response = JsonSerializer.Deserialize<IList<RelayWebhookBatchItem>>(json, JsonSerializerOptionsExtensions.DefaultJsonSerializerOptions());
 
-            response.ShouldBeEquivalentTo(relayWebhookPayload);
+            response.ShouldNotBeNull();
+            response.Count.ShouldBe(1);
+            response[0].Msys.RelayMessage.ShouldBeEquivalentTo(relayWebhookPayload);
         }
 
         [Fact]

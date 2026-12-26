@@ -32,7 +32,7 @@ namespace SparkPostFun
                 {
                     var error = TryDeserialize<ErrorResponse>(body) ?? new ErrorResponse();
                     error = error with { StatusCode = message.StatusCode, RawContent = body };
-                    if (error.Errors.Count == 0)
+                    if (error.Errors is not { Count: > 0 })
                     {
                         error = error with
                         {
