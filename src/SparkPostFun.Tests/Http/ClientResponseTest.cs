@@ -38,6 +38,54 @@ public class ClientResponseTest
     }
 
     [Fact]
+    public async Task Numeric_error_code_preserves_the_message_and_other_errors()
+    {
+        const string json = """
+            { "errors": [
+                { "message": "Exceed Sending Limit (daily)", "code": 400 },
+                { "message": "Invalid recipient", "code": "1902" }
+            ] }
+            """;
+        var (env, _) = Stub.Environment(HttpStatusCode.BadRequest, json);
+
+        var error = (await TransmissionExtensions.CreateTransmission(TransmissionRequest()).RunUnsafeAsync(env)).LeftValue();
+
+        error.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        error.RawContent.ShouldBe(json);
+        error.Errors.Count.ShouldBe(2);
+        error.Errors[0].Code.ShouldBe("400");
+        error.Errors[0].Message.ShouldBe("Exceed Sending Limit (daily)");
+        error.Errors[1].Code.ShouldBe("1902");
+    }
+
+    [Fact]
+    public async Task Template_error_with_numeric_code_preserves_line_number()
+    {
+        const string json = """{ "errors": [ { "message": "Invalid syntax", "code": 400, "line": 3 } ] }""";
+        var (env, _) = Stub.Environment(HttpStatusCode.BadRequest, json);
+        var request = new CreateTemplate(new CreateTemplateContent("from@example.com", "subject")) { Id = "t" };
+
+        var error = (await TemplateExtensions.CreateTemplate(request).RunUnsafeAsync(env)).LeftValue();
+
+        error.Errors.Count.ShouldBe(1);
+        error.Errors[0].Code.ShouldBe("400");
+        error.Errors[0].Line.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Webhook_error_with_numeric_code_preserves_message()
+    {
+        const string json = """{ "errors": [ { "message": "Invalid target", "code": 400 } ] }""";
+        var (env, _) = Stub.Environment(HttpStatusCode.BadRequest, json);
+
+        var error = (await WebhooksExtensions.CreateWebhook(new CreateWebhook()).RunUnsafeAsync(env)).LeftValue();
+
+        error.Errors.Count.ShouldBe(1);
+        error.Errors[0].Code.ShouldBe("400");
+        error.Errors[0].Message.ShouldBe("Invalid target");
+    }
+
+    [Fact]
     public async Task Error_with_html_body_returns_left_with_status_code_and_raw_content()
     {
         const string html = "<html><body>502 Bad Gateway</body></html>";
@@ -133,17 +181,21 @@ public class ClientResponseTest
         env.WithSubaccount(5).WithPrimaryAccount().Client.SubaccountId.IsNone.ShouldBeTrue();
     }
 
-    [Fact]
-    public async Task Error_with_null_errors_array_returns_left_with_fallback_message()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("""{ "errors": null }""")]
+    [InlineData("""{ "errors": [ { "code": {} } ] }""")]
+    public async Task Error_without_usable_details_returns_left_with_fallback_message(string? body)
     {
-        const string json = """{ "errors": null }""";
-        var (env, _) = Stub.Environment(HttpStatusCode.InternalServerError, json);
+        var (env, _) = Stub.Environment(HttpStatusCode.ServiceUnavailable, body);
 
         var error = (await TemplateExtensions.RetrieveTemplate("t").RunUnsafeAsync(env)).LeftValue();
 
-        error.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+        error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        error.RawContent.ShouldBe(body ?? string.Empty);
         error.Errors.ShouldNotBeNull();
         error.Errors.ShouldNotBeEmpty();
+        error.Errors[0].Message.ShouldBe("Service Unavailable");
     }
 
     [Fact]
